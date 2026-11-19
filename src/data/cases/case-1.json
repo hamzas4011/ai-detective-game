@@ -1,28 +1,57 @@
-export interface Suspect {
-    id: string;
-    name: string;
-    personality: string;
-    alibi: string;
-    secret: string;
-    lie: string;
+{
+  "id": "murder-at-the-mountain-hotel",
+  "title": "Mord på Fjellhotellet",
+  "description": "Hotelleier Arne Dahl ble funnet død i biblioteket. Snøstormen har stengt veien, så morderen er fortsatt på hotellet.",
+  "time": "Lørdag kl. 23:00",
+  "place": "Fjellhotellet, biblioteket",
+  "suspects": [
+    {
+      "id": "kari",
+      "name": "Kari Lund",
+      "personality": "Kokk. Travel, kort i svarene og lett irritert.",
+      "alibi": "Sier hun var på kjøkkenet hele kvelden.",
+      "secret": "Har stjålet dyr vin fra kjelleren i flere måneder.",
+      "lie": "Sier hun aldri forlot kjøkkenet, men var i vinkjelleren kl. 22:45."
+    },
+    {
+      "id": "jonas",
+      "name": "Jonas Berg",
+      "personality": "Arnes nevø. Sjarmerende, men nervøs når han presses.",
+      "alibi": "Sier han sov på rommet sitt fra kl. 22.",
+      "secret": "Arver hotellet og trengte penger raskt.",
+      "lie": "Sier han sov, men var i biblioteket og kranglet med Arne."
+    },
+    {
+      "id": "mia",
+      "name": "Mia Holm",
+      "personality": "Resepsjonist. Høflig, observant og forsiktig.",
+      "alibi": "Satt i resepsjonen hele kvelden.",
+      "secret": "Skal slutte og begynne på et konkurrerende hotell.",
+      "lie": "Sier hun ikke hørte noe, men hørte krangling fra biblioteket."
+    }
+  ],
+  "culpritId": "jonas",
+  "clues": [
+    {
+      "id": "key",
+      "text": "En romnøkkel til rom 12 ble funnet på biblioteksgulvet.",
+      "suspectId": "jonas"
+    },
+    {
+      "id": "coffee-log",
+      "text": "Resepsjonsloggen viser at Jonas hentet kaffe kl. 22:40.",
+      "suspectId": "jonas"
+    },
+    {
+      "id": "wine",
+      "text": "Det mangler tre dyre vinflasker i kjelleren.",
+      "suspectId": "kari"
+    },
+    {
+      "id": "application",
+      "text": "Mia har en jobbsøknad til et konkurrerende hotell i vesken.",
+      "suspectId": "mia"
+    }
+  ],
+  "solution": "Jonas drepte Arne etter en krangel om arven. Han sa han sov, men kaffeloggen og nøkkelen hans i biblioteket avslører ham. Kari og Mia hadde egne hemmeligheter, men ingenting med mordet å gjøre."
 }
-
-export interface Clue {
-    id: string;
-    text: string;
-    suspectId: string;
-}
-
-export interface Case {
-  id: string
-  title: string
-  description: string
-  time: string
-  place: string
-  suspects: Suspect[]
-  culpritId: string
-  clues: Clue[]
-  solution: string
-}
-
-export type GamePhase = 'start' | 'interrogation' | 'accusation' | 'end'
