@@ -9,6 +9,8 @@ function App() {
             <h1 className="text-3xl font-bold">{currentCase.title}</h1>
             <p className="mt-2 text-gray-600"> 
                 {currentCase.place} - {currentCase.time}</p>
+            <p className="mt-4">{currentCase.description}</p>
+            <h2 className="text-2xl font-bold mt-6"></h2>
         </main>
     )
 }
