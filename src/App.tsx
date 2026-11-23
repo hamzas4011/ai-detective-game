@@ -1,5 +1,12 @@
 import caseData from './data/cases/case-1.json'
-import type { User } from './types'
+import type { Case } from './types'
 
-const currentUser = userData as User
+const currentCase = caseData as Case
 
+function App() {
+    return (
+        <main className="p-8">
+            <h1 className="text-3xl font-bold">{currentCase.title}</h1>
+        </main>
+    )
+}
