@@ -12,7 +12,9 @@ function App() {
             <p className="mt-4">{currentCase.description}</p>
             <h2 className="text-2xl font-bold mt-6">Mistenkte</h2>
             <ul className="mt-4" >
-                {}
+                {currentCase.suspects.map(({id, name, personality}) => 
+                 (<li key={id}> {name}, {personality}</li>)
+                )}
             </ul>
         </main>
     )
