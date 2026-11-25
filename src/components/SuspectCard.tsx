@@ -1,6 +1,9 @@
 import type { Suspect } from '../types';
 
-export function SuspectCard()
-{
-    return <p>Mistenkt</p>
+type SuspectCardProps = {
+    suspect: Suspect
+}
+
+export function SuspectCard({ suspect }: ProductCardProps) {
+    return 
 }
