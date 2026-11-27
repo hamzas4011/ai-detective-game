@@ -5,5 +5,10 @@ type SuspectCardProps = {
 }
 
 export function SuspectCard({ suspect }: SuspectCardProps) {
-    return 
+    return (
+        <div>
+            <h2>{suspect.name}</h2>
+            <p>{suspect.personality}</p>
+        </div>
+    )
 }
