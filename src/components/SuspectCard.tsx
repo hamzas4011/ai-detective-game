@@ -4,6 +4,6 @@ type SuspectCardProps = {
     suspect: Suspect
 }
 
-export function SuspectCard({ suspect }: ProductCardProps) {
+export function SuspectCard({ suspect }: SuspectCardProps) {
     return 
 }
