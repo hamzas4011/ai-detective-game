@@ -11,7 +11,7 @@ function App() {
             <p className="mt-2 text-gray-600"> 
                 {currentCase.place} - {currentCase.time}</p>
             <p className="mt-4">{currentCase.description}</p>
-            <h2 className="text-2xl font-bold mt-6">Mistenkte</h2>
+            <h2 className="text-2xl font-bold mt-6">Suspects</h2>
             <ul className="mt-4" >
                 {currentCase.suspects.map((suspect) => 
                  (<li key={suspect.id}> 

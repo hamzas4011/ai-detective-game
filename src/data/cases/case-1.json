@@ -1,57 +1,57 @@
 {
   "id": "murder-at-the-mountain-hotel",
-  "title": "Mord på Fjellhotellet",
-  "description": "Hotelleier Arne Dahl ble funnet død i biblioteket. Snøstormen har stengt veien, så morderen er fortsatt på hotellet.",
-  "time": "Lørdag kl. 23:00",
-  "place": "Fjellhotellet, biblioteket",
+  "title": "Murder at the Mountain Hotel",
+  "description": "Hotel owner Arne Dahl was found dead in the library. The snowstorm has closed the road, so the murderer is still in the hotel.",
+  "time": "Saturday, 11:00 PM",
+  "place": "The Mountain Hotel, the library",
   "suspects": [
     {
       "id": "kari",
       "name": "Kari Lund",
-      "personality": "Kokk. Travel, kort i svarene og lett irritert.",
-      "alibi": "Sier hun var på kjøkkenet hele kvelden.",
-      "secret": "Har stjålet dyr vin fra kjelleren i flere måneder.",
-      "lie": "Sier hun aldri forlot kjøkkenet, men var i vinkjelleren kl. 22:45."
+      "personality": "Chef. Busy, curt in her answers and easily irritated.",
+      "alibi": "Says she was in the kitchen all evening.",
+      "secret": "Has been stealing expensive wine from the cellar for months.",
+      "lie": "Says she never left the kitchen, but was in the wine cellar at 10:45 PM."
     },
     {
       "id": "jonas",
       "name": "Jonas Berg",
-      "personality": "Arnes nevø. Sjarmerende, men nervøs når han presses.",
-      "alibi": "Sier han sov på rommet sitt fra kl. 22.",
-      "secret": "Arver hotellet og trengte penger raskt.",
-      "lie": "Sier han sov, men var i biblioteket og kranglet med Arne."
+      "personality": "Arne's nephew. Charming, but nervous when pressed.",
+      "alibi": "Says he was asleep in his room from 10:00 PM.",
+      "secret": "Inherits the hotel and needed money fast.",
+      "lie": "Says he was asleep, but was in the library arguing with Arne."
     },
     {
       "id": "mia",
       "name": "Mia Holm",
-      "personality": "Resepsjonist. Høflig, observant og forsiktig.",
-      "alibi": "Satt i resepsjonen hele kvelden.",
-      "secret": "Skal slutte og begynne på et konkurrerende hotell.",
-      "lie": "Sier hun ikke hørte noe, men hørte krangling fra biblioteket."
+      "personality": "Receptionist. Polite, observant and cautious.",
+      "alibi": "Sat at the reception desk all evening.",
+      "secret": "Is about to quit and start at a competing hotel.",
+      "lie": "Says she didn't hear anything, but heard arguing from the library."
     }
   ],
   "culpritId": "jonas",
   "clues": [
     {
       "id": "key",
-      "text": "En romnøkkel til rom 12 ble funnet på biblioteksgulvet.",
+      "text": "A room key for room 12 was found on the library floor.",
       "suspectId": "jonas"
     },
     {
       "id": "coffee-log",
-      "text": "Resepsjonsloggen viser at Jonas hentet kaffe kl. 22:40.",
+      "text": "The reception log shows that Jonas got coffee at 10:40 PM.",
       "suspectId": "jonas"
     },
     {
       "id": "wine",
-      "text": "Det mangler tre dyre vinflasker i kjelleren.",
+      "text": "Three expensive bottles of wine are missing from the cellar.",
       "suspectId": "kari"
     },
     {
       "id": "application",
-      "text": "Mia har en jobbsøknad til et konkurrerende hotell i vesken.",
+      "text": "Mia has a job application to a competing hotel in her bag.",
       "suspectId": "mia"
     }
   ],
-  "solution": "Jonas drepte Arne etter en krangel om arven. Han sa han sov, men kaffeloggen og nøkkelen hans i biblioteket avslører ham. Kari og Mia hadde egne hemmeligheter, men ingenting med mordet å gjøre."
+  "solution": "Jonas killed Arne after an argument about the inheritance. He said he was asleep, but the coffee log and his key in the library give him away. Kari and Mia had their own secrets, but nothing to do with the murder."
 }
