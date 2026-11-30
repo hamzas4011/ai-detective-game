@@ -7,7 +7,7 @@ type SuspectCardProps = {
 export function SuspectCard({ suspect }: SuspectCardProps) {
     return (
         <div>
-            <h2>{suspect.name}</h2>
+            <h3 className="text-lg font-bold">{suspect.name}</h3>
             <p>{suspect.personality}</p>
         </div>
     )
