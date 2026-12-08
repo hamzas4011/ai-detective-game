@@ -1,0 +1,86 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, Navigate } from 'react-router'
+import { Button } from '../components/Button'
+import { MAX_REASONING, validateAccusation, type AccusationErrors } from '../game/logic'
+import { useGame } from '../game/useGame'
+
+export function AccusePage() {
+  const { caseData, state, dispatch } = useGame()
+  const [suspectId, setSuspectId] = useState('')
+  const [reasoning, setReasoning] = useState('')
+  const [errors, setErrors] = useState<AccusationErrors>({})
+  const firstRadioRef = useRef<HTMLInputElement>(null)
+  const reasoningRef = useRef<HTMLTextAreaElement>(null)
+
+  // The URL decides where the player is; this keeps the game phase in step with it.
+  useEffect(() => dispatch({ type: 'openAccusation' }), [dispatch])
+
+  if (state.phase === 'start') return <Navigate to={`/case/${caseData.id}`} replace />
+  if (state.phase === 'end') return <Navigate to={`/case/${caseData.id}/result`} replace />
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    const accusation = { suspectId, reasoning: reasoning.trim() }
+    const found = validateAccusation(caseData, accusation)
+    setErrors(found)
+    if (found.suspectId) firstRadioRef.current?.focus()
+    else if (found.reasoning) reasoningRef.current?.focus()
+    else dispatch({ type: 'accuse', accusation })
+  }
+
+  return (
+    <main className="mx-auto max-w-3xl p-6">
+      <h1 className="text-3xl font-bold">Make your accusation</h1>
+      <p className="mt-2 text-stone-300">{caseData.title}. You only get one try.</p>
+
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-6">
+        <fieldset aria-describedby={errors.suspectId ? 'suspect-error' : undefined}>
+          <legend className="font-semibold">Who is the murderer?</legend>
+          <div className="mt-2 space-y-2">
+            {caseData.suspects.map((s, index) => (
+              <label
+                key={s.id}
+                className="flex cursor-pointer items-center gap-3 rounded-lg border border-stone-700 bg-stone-900 p-4 has-checked:border-amber-400"
+              >
+                <input
+                  ref={index === 0 ? firstRadioRef : undefined}
+                  type="radio"
+                  name="suspect"
+                  required
+                  value={s.id}
+                  checked={suspectId === s.id}
+                  onChange={() => setSuspectId(s.id)}
+                  className="size-5 accent-amber-400"
+                />
+                {s.name}
+              </label>
+            ))}
+          </div>
+          {errors.suspectId && <p id="suspect-error" role="alert" className="mt-2 text-red-300">{errors.suspectId}</p>}
+        </fieldset>
+
+        <div>
+          <label htmlFor="reasoning" className="font-semibold">Why do you think so?</label>
+          <textarea
+            ref={reasoningRef}
+            id="reasoning"
+            rows={4}
+            required
+            maxLength={MAX_REASONING}
+            value={reasoning}
+            onChange={(event) => setReasoning(event.target.value)}
+            aria-invalid={Boolean(errors.reasoning)}
+            aria-describedby={errors.reasoning ? 'reasoning-error' : undefined}
+            className="mt-2 block w-full rounded-md border border-stone-500 bg-stone-900 px-4 py-2.5"
+          />
+          {errors.reasoning && <p id="reasoning-error" role="alert" className="mt-2 text-red-300">{errors.reasoning}</p>}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-6">
+          <Button type="submit">Accuse</Button>
+          <Link to={`/case/${caseData.id}`} className="text-amber-300 underline">Back to the interrogation</Link>
+        </div>
+      </form>
+    </main>
+  )
+}

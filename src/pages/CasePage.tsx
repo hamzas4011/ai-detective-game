@@ -1,8 +1,11 @@
+import { useEffect } from 'react'
+import { Link, Navigate } from 'react-router'
 import { Button } from '../components/Button'
 import { ChatInput } from '../components/ChatInput'
 import { MessageList } from '../components/MessageList'
 import { QuestionCounter } from '../components/QuestionCounter'
 import { SuspectCard } from '../components/SuspectCard'
+import { buttonStyles } from '../components/buttonStyles'
 import { canAsk, MAX_QUESTIONS } from '../game/reducer'
 import { useGame } from '../game/useGame'
 
@@ -11,6 +14,11 @@ export function CasePage() {
   const started = state.phase !== 'start'
   const suspect = caseData.suspects.find((s) => s.id === state.selectedSuspectId)
   const outOfQuestions = state.questionsUsed >= MAX_QUESTIONS
+
+  // Coming back from the accusation page continues the interrogation.
+  useEffect(() => dispatch({ type: 'resumeInterrogation' }), [dispatch])
+
+  if (state.phase === 'end') return <Navigate to={`/case/${caseData.id}/result`} replace />
 
   return (
     <main className="mx-auto max-w-5xl p-6">
@@ -22,8 +30,9 @@ export function CasePage() {
         <Button className="mt-6" onClick={() => dispatch({ type: 'start' })}>Start the interrogation</Button>
       )}
       {started && (
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap items-center gap-6">
           <QuestionCounter used={state.questionsUsed} />
+          <Link to={`/case/${caseData.id}/accuse`} className={buttonStyles}>Make an accusation</Link>
         </div>
       )}
 
@@ -60,7 +69,7 @@ export function CasePage() {
             <p>Choose a suspect to question.</p>
           )}
           <p role="status" className="mt-4 font-semibold">
-            {outOfQuestions && 'You have no questions left.'}
+            {outOfQuestions && 'You have no questions left. It is time to make an accusation.'}
           </p>
         </section>
       )}

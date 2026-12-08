@@ -47,3 +47,55 @@ describe('interrogation', () => {
     expect(screen.getByText('Only for you')).toBeInTheDocument()
   })
 })
+
+describe('accusation', () => {
+  const culprit = caseData.suspects.find((s) => s.id === caseData.culpritId)!
+  const innocent = caseData.suspects.find((s) => s.id !== caseData.culpritId)!
+
+  async function openAccusation() {
+    const user = await startGame()
+    await user.click(screen.getByRole('link', { name: 'Make an accusation' }))
+    return user
+  }
+
+  async function accuse(name: string) {
+    const user = await openAccusation()
+    await user.click(screen.getByLabelText(name))
+    await user.type(screen.getByLabelText('Why do you think so?'), 'The alibi is a lie.')
+    await user.click(button('Accuse'))
+    return user
+  }
+
+  it('shows errors and focuses the first invalid field', async () => {
+    const user = await openAccusation()
+    await user.click(button('Accuse'))
+    expect(screen.getAllByRole('alert')).toHaveLength(2)
+    expect(screen.getAllByRole('radio')[0]).toHaveFocus()
+  })
+
+  it('can go back and ask more questions', async () => {
+    const user = await openAccusation()
+    await user.click(screen.getByRole('link', { name: 'Back to the interrogation' }))
+    await user.click(button(`Question ${first.name}`))
+    await user.type(screen.getByRole('textbox'), 'One more thing{Enter}')
+    expect(screen.getByText('Questions used: 1 of 30')).toBeInTheDocument()
+  })
+
+  it('solves the case, shows the solution and can play again', async () => {
+    const user = await accuse(culprit.name)
+    expect(screen.getByRole('heading', { name: 'Case solved!' })).toBeInTheDocument()
+    expect(screen.getByText(caseData.solution)).toBeInTheDocument()
+    await user.click(button('Play again'))
+    expect(button('Start the interrogation')).toBeInTheDocument()
+  })
+
+  it('tells the player when the accusation is wrong', async () => {
+    await accuse(innocent.name)
+    expect(screen.getByRole('heading', { name: 'Wrong suspect' })).toBeInTheDocument()
+  })
+
+  it.each(['accuse', 'result'])('sends /%s to the case when the game has not started', (page) => {
+    renderAt(`/case/${caseData.id}/${page}`)
+    expect(button('Start the interrogation')).toBeInTheDocument()
+  })
+})
