@@ -1,16 +1,16 @@
 export interface Suspect {
-    id: string;
-    name: string;
-    personality: string;
-    alibi: string;
-    secret: string;
-    lie: string;
+  id: string
+  name: string
+  personality: string
+  alibi: string
+  secret: string
+  lie: string
 }
 
 export interface Clue {
-    id: string;
-    text: string;
-    suspectId: string;
+  id: string
+  text: string
+  suspectId: string
 }
 
 export interface Case {
@@ -26,3 +26,8 @@ export interface Case {
 }
 
 export type GamePhase = 'start' | 'interrogation' | 'accusation' | 'end'
+
+export interface ChatMessage {
+  role: 'player' | 'suspect'
+  text: string
+}
