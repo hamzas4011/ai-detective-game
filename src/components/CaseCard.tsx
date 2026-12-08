@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { Case } from '../types'
+import { buttonStyles } from './buttonStyles'
 import { Card } from './Card'
 
 type CaseCardProps = { caseData: Case; label?: string }
@@ -14,7 +15,7 @@ export function CaseCard({ caseData, label }: CaseCardProps) {
       <Link
         to={`/case/${caseData.id}`}
         aria-label={`Start: ${caseData.title}`}
-        className="self-start rounded-md bg-amber-400 px-5 py-2.5 font-semibold text-stone-950 hover:bg-amber-300"
+        className={`${buttonStyles} self-start`}
       >
         Start
       </Link>

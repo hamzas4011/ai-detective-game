@@ -1,24 +1,69 @@
-import { useParams } from 'react-router'
+import { Button } from '../components/Button'
+import { ChatInput } from '../components/ChatInput'
+import { MessageList } from '../components/MessageList'
+import { QuestionCounter } from '../components/QuestionCounter'
 import { SuspectCard } from '../components/SuspectCard'
-import { getCase } from '../game/loadCases'
-import { NotFoundPage } from './NotFoundPage'
+import { canAsk, MAX_QUESTIONS } from '../game/reducer'
+import { useGame } from '../game/useGame'
 
 export function CasePage() {
-  const { id } = useParams()
-  const currentCase = getCase(id)
-  if (!currentCase) return <NotFoundPage />
+  const { caseData, state, dispatch, ask } = useGame()
+  const started = state.phase !== 'start'
+  const suspect = caseData.suspects.find((s) => s.id === state.selectedSuspectId)
+  const outOfQuestions = state.questionsUsed >= MAX_QUESTIONS
 
   return (
-    <main className="mx-auto max-w-3xl p-6">
-      <h1 className="text-3xl font-bold">{currentCase.title}</h1>
-      <p className="mt-2 text-stone-400">{currentCase.place} – {currentCase.time}</p>
-      <p className="mt-4">{currentCase.description}</p>
-      <h2 className="mt-6 text-2xl font-bold">Suspects</h2>
-      <ul className="mt-4">
-        {currentCase.suspects.map((suspect) => (
-          <li key={suspect.id}><SuspectCard suspect={suspect} /></li>
+    <main className="mx-auto max-w-5xl p-6">
+      <h1 className="text-3xl font-bold">{caseData.title}</h1>
+      <p className="mt-2 text-stone-400">{caseData.place} – {caseData.time}</p>
+      <p className="mt-4 max-w-2xl">{caseData.description}</p>
+
+      {!started && (
+        <Button className="mt-6" onClick={() => dispatch({ type: 'start' })}>Start the interrogation</Button>
+      )}
+      {started && (
+        <div className="mt-6">
+          <QuestionCounter used={state.questionsUsed} />
+        </div>
+      )}
+
+      <h2 className="mt-8 text-2xl font-bold">Suspects</h2>
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {caseData.suspects.map((s) => (
+          <li key={s.id}>
+            <SuspectCard
+              suspect={s}
+              selected={s.id === suspect?.id}
+              onSelect={started ? () => dispatch({ type: 'selectSuspect', suspectId: s.id }) : undefined}
+            />
+          </li>
         ))}
       </ul>
+
+      {started && (
+        <section aria-labelledby="chat-heading" className="mt-8">
+          <h2 id="chat-heading" className="mb-4 text-2xl font-bold">
+            {suspect ? `Questioning ${suspect.name}` : 'Interrogation'}
+          </h2>
+          {suspect ? (
+            <div key={suspect.id}>
+              <MessageList
+                messages={state.chats[suspect.id] ?? []}
+                suspectName={suspect.name}
+                waiting={state.pending?.suspectId === suspect.id}
+              />
+              {!outOfQuestions && (
+                <ChatInput suspectName={suspect.name} canSend={canAsk(state)} onSend={ask} />
+              )}
+            </div>
+          ) : (
+            <p>Choose a suspect to question.</p>
+          )}
+          <p role="status" className="mt-4 font-semibold">
+            {outOfQuestions && 'You have no questions left.'}
+          </p>
+        </section>
+      )}
     </main>
   )
 }
