@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest'
+import { gameReducer, initialState, MAX_QUESTIONS, type GameAction, type GameState } from './reducer'
+
+const run = (actions: GameAction[], from: GameState = initialState) => actions.reduce(gameReducer, from)
+const accuse: GameAction = { type: 'accuse', accusation: { suspectId: 'a', reasoning: 'because' } }
+const ask: GameAction = { type: 'ask', requestId: '1', text: ' Where were you? ' }
+
+const interrogating = run([{ type: 'start' }, { type: 'selectSuspect', suspectId: 'a' }])
+const accusing = run([{ type: 'openAccusation' }], interrogating)
+const ended = run([accuse], accusing)
+
+describe('phases', () => {
+  it('goes from start to end', () => {
+    expect(interrogating.phase).toBe('interrogation')
+    expect(accusing.phase).toBe('accusation')
+    expect(ended.phase).toBe('end')
+    expect(ended.accusation?.suspectId).toBe('a')
+  })
+  it('can return to the interrogation', () => {
+    expect(run([{ type: 'resumeInterrogation' }], accusing)).toEqual(interrogating)
+  })
+  it('restarts with a clean state', () => {
+    expect(run([{ type: 'restart' }], ended)).toEqual(initialState)
+  })
+
+  const invalid: [string, GameState, GameAction][] = [
+    ['start twice', interrogating, { type: 'start' }],
+    ['select before start', initialState, { type: 'selectSuspect', suspectId: 'a' }],
+    ['ask before start', initialState, ask],
+    ['ask during accusation', accusing, ask],
+    ['ask after the end', ended, ask],
+    ['accusation before start', initialState, { type: 'openAccusation' }],
+    ['accuse during interrogation', interrogating, accuse],
+    ['resume after the end', ended, { type: 'resumeInterrogation' }],
+    ['accuse twice', ended, accuse],
+    ['restart mid-game', interrogating, { type: 'restart' }],
+  ]
+  it.each(invalid)('ignores: %s', (_name, state, action) => {
+    expect(gameReducer(state, action)).toBe(state)
+  })
+})
+
+describe('questions', () => {
+  it('stores the trimmed question and counts it', () => {
+    const state = run([ask], interrogating)
+    expect(state.chats.a).toEqual([{ role: 'player', text: 'Where were you?' }])
+    expect(state.questionsUsed).toBe(1)
+  })
+  it('ignores an empty question', () => {
+    expect(gameReducer(interrogating, { ...ask, text: '  ' })).toBe(interrogating)
+  })
+  it('needs a selected suspect', () => {
+    const state = run([{ type: 'start' }])
+    expect(gameReducer(state, ask)).toBe(state)
+  })
+  it('allows one question at a time', () => {
+    const state = run([ask], interrogating)
+    expect(gameReducer(state, { ...ask, requestId: '2' })).toBe(state)
+  })
+  it('stops at the question limit', () => {
+    const state = { ...interrogating, questionsUsed: MAX_QUESTIONS }
+    expect(gameReducer(state, ask)).toBe(state)
+  })
+  it('gives the reply to the suspect who was asked, even after switching', () => {
+    const state = run(
+      [ask, { type: 'selectSuspect', suspectId: 'b' }, { type: 'reply', requestId: '1', text: 'At home' }],
+      interrogating,
+    )
+    expect(state.chats.a[1]).toEqual({ role: 'suspect', text: 'At home' })
+    expect(state.chats.b).toBeUndefined()
+    expect(state.pending).toBeNull()
+  })
+  it('ignores a reply to an old question', () => {
+    const state = run([ask], interrogating)
+    expect(gameReducer(state, { type: 'reply', requestId: 'old', text: 'x' })).toBe(state)
+    expect(gameReducer(ended, { type: 'reply', requestId: '1', text: 'x' })).toBe(ended)
+  })
+})
