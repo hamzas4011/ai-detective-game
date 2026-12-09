@@ -35,17 +35,26 @@
     {
       "id": "headset-log",
       "text": "The headset log shows that nobody answered calls to the lighting booth between 8:45 and 9:00 PM.",
-      "suspectId": "tobias"
+      "suspectId": "tobias",
+      "knownBy": [
+        "grace"
+      ]
     },
     {
       "id": "accounts",
       "text": "A page from the theatre's accounts lay hidden in Victor's room. Payments signed T.R. are circled in red.",
-      "suspectId": "tobias"
+      "suspectId": "tobias",
+      "knownBy": [
+        "elena"
+      ]
     },
     {
       "id": "business-card",
       "text": "A film agent's business card has a note on the back: \"Met E. in the lobby in the intermission.\"",
-      "suspectId": "elena"
+      "suspectId": "elena",
+      "knownBy": [
+        "grace"
+      ]
     },
     {
       "id": "letters",

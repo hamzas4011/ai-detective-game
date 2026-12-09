@@ -7,10 +7,10 @@ import type { Case } from '../src/types.js'
 // vercel.json makes sure they are deployed together with the function.
 const folder = path.join(process.cwd(), 'src/data/cases')
 
-const cases: Case[] = readdirSync(folder)
+export const cases: Case[] = readdirSync(folder)
   .filter((file) => file.endsWith('.json'))
   .map((file) => validateCase(JSON.parse(readFileSync(path.join(folder, file), 'utf8'))))
 
-export function findCase(id: string): Case | undefined {
+export async function findCase(id: string): Promise<Case | undefined> {
   return cases.find((c) => c.id === id)
 }

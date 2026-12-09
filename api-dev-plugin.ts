@@ -1,7 +1,12 @@
+import { Readable } from 'node:stream'
 import { text } from 'node:stream/consumers'
+import { pipeline } from 'node:stream/promises'
+import type { ReadableStream } from 'node:stream/web'
 import { loadEnv, type Plugin } from 'vite'
 
-/** Runs the Vercel function inside `npm run dev`, so local play works without the Vercel CLI. */
+const ROUTES = ['/api/interrogate', '/api/daily']
+
+/** Runs the Vercel functions inside `npm run dev`, so local play works without the Vercel CLI. */
 export function apiDevPlugin(): Plugin {
   return {
     name: 'api-dev',
@@ -10,19 +15,25 @@ export function apiDevPlugin(): Plugin {
       const { ANTHROPIC_API_KEY } = loadEnv('development', server.config.root, 'ANTHROPIC_')
       if (ANTHROPIC_API_KEY) process.env.ANTHROPIC_API_KEY = ANTHROPIC_API_KEY
 
-      server.middlewares.use('/api/interrogate', async (req, res) => {
+      server.middlewares.use(async (req, res, next) => {
+        const url = new URL(req.url ?? '/', 'http://localhost')
+        if (!ROUTES.includes(url.pathname)) return next()
         try {
-          if (req.method !== 'POST') {
+          const method = req.method ?? 'GET'
+          const handler = (await server.ssrLoadModule(`${url.pathname}.ts`))[method]
+          if (!handler) {
             res.writeHead(405).end()
             return
           }
-          const { POST } = await server.ssrLoadModule('/api/interrogate.ts')
-          const request = new Request('http://localhost/api/interrogate', { method: 'POST', body: await text(req) })
-          const response: Response = await POST(request)
-          res.writeHead(response.status, { 'Content-Type': 'application/json' }).end(await response.text())
+          const body = method === 'POST' ? await text(req) : undefined
+          const response: Response = await handler(new Request(url, { method, body }))
+          res.writeHead(response.status, Object.fromEntries(response.headers))
+          if (response.body) await pipeline(Readable.fromWeb(response.body as ReadableStream), res)
+          else res.end()
         } catch (error) {
           console.error(error)
-          res.writeHead(500).end()
+          if (!res.headersSent) res.writeHead(500)
+          res.end()
         }
       })
     },

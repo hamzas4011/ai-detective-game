@@ -1,4 +1,4 @@
-import { MAX_QUESTIONS } from '../game/reducer'
+import { MAX_QUESTIONS } from '../game/chatLimits'
 
 export function QuestionCounter({ used }: { used: number }) {
   return (

@@ -23,6 +23,7 @@ describe('validateCase', () => {
     ['unknown culprit', { ...valid, culpritId: 'nobody' }],
     ['duplicate suspects', { ...valid, suspects: [...valid.suspects, valid.suspects[0]] }],
     ['clue for unknown suspect', { ...valid, clues: [{ id: 'x', text: 'x', suspectId: 'nobody' }] }],
+    ['clue known by unknown suspect', { ...valid, clues: [{ ...valid.clues[0], knownBy: ['nobody'] }] }],
     ['no clue for the culprit', { ...valid, clues: valid.clues.filter((c) => c.suspectId !== valid.culpritId) }],
   ])('rejects: %s', (_name, data) => expect(() => validateCase(data)).toThrow())
 })

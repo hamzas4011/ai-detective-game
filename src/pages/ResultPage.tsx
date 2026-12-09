@@ -2,7 +2,8 @@ import { Link, Navigate } from 'react-router'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { PageHeading } from '../components/PageHeading'
-import { checkAccusation } from '../game/logic'
+import { ShareButton } from '../components/ShareButton'
+import { calculateScore, checkAccusation, MAX_SCORE } from '../game/logic'
 import { useGame } from '../game/useGame'
 
 export function ResultPage() {
@@ -12,6 +13,7 @@ export function ResultPage() {
   if (state.phase !== 'end' || !accusation) return <Navigate to={`/case/${caseData.id}`} replace />
 
   const correct = checkAccusation(caseData, accusation.suspectId)
+  const score = calculateScore(caseData, correct, state.questionsUsed, state.clues.length)
   const accused = caseData.suspects.find((s) => s.id === accusation.suspectId)
 
   return (
@@ -22,7 +24,9 @@ export function ResultPage() {
           ? `You were right: ${accused?.name} is the murderer.`
           : `${accused?.name} is innocent. The real murderer got away.`}
       </p>
-      <p className="mt-2 font-semibold text-amber-300">Questions used: {state.questionsUsed}</p>
+      <p className="mt-4 text-2xl font-bold text-amber-300">Score: {score} of {MAX_SCORE}</p>
+      <p className="mt-1">Questions used: {state.questionsUsed}</p>
+      <p>Clues found: {state.clues.length} of {caseData.clues.length}</p>
 
       <h2 className="mt-8 mb-3 text-2xl font-bold">What really happened</h2>
       <Card><p>{caseData.solution}</p></Card>
@@ -32,6 +36,7 @@ export function ResultPage() {
 
       <div className="mt-8 flex flex-wrap items-center gap-6">
         <Button onClick={() => dispatch({ type: 'restart' })}>Play again</Button>
+        {correct && <ShareButton questionsUsed={state.questionsUsed} />}
         <Link to="/" className="text-amber-300 underline">Back to all cases</Link>
       </div>
     </main>

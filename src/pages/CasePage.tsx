@@ -1,17 +1,22 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { Button } from '../components/Button'
 import { ChatInput } from '../components/ChatInput'
 import { MessageList } from '../components/MessageList'
+import { Modal } from '../components/Modal'
+import { Notebook } from '../components/Notebook'
 import { QuestionCounter } from '../components/QuestionCounter'
 import { SuspectCard } from '../components/SuspectCard'
 import { buttonStyles } from '../components/buttonStyles'
 import { PageHeading } from '../components/PageHeading'
-import { canAsk, MAX_QUESTIONS } from '../game/reducer'
+import { MAX_QUESTIONS } from '../game/chatLimits'
+import { canAsk } from '../game/reducer'
 import { useGame } from '../game/useGame'
+import type { Clue } from '../types'
 
 export function CasePage() {
   const { caseData, state, dispatch, ask } = useGame()
+  const [clueToShow, setClueToShow] = useState<Clue | null>(null)
   const started = state.phase !== 'start'
   const suspect = caseData.suspects.find((s) => s.id === state.selectedSuspectId)
   const failed = state.failed?.suspectId === suspect?.id ? state.failed : null
@@ -29,7 +34,7 @@ export function CasePage() {
       <p className="mt-4 max-w-2xl">{caseData.description}</p>
 
       {!started && (
-        <Button className="mt-6" onClick={() => dispatch({ type: 'start' })}>Start the interrogation</Button>
+        <Button className="mt-6" onClick={() => dispatch({ type: 'start', gameId: crypto.randomUUID() })}>Start the interrogation</Button>
       )}
       {started && (
         <div className="mt-6 flex flex-wrap items-center gap-6">
@@ -61,20 +66,29 @@ export function CasePage() {
               <MessageList
                 messages={state.chats[suspect.id] ?? []}
                 suspectName={suspect.name}
-                waiting={state.pending?.suspectId === suspect.id}
+                pendingText={state.pending?.suspectId === suspect.id ? state.pending.text : null}
               />
               <div role="alert">
                 {failed && (
                   <div className="mt-4 flex flex-wrap items-center gap-4">
                     <p className="wrap-anywhere">
-                      Your question “{failed.text}” could not be answered. It was not counted.
+                      {failed.reason === 'limit'
+                        ? 'You have reached the limit for questions. Come back tomorrow, or make your accusation now.'
+                        : `Your question “${failed.text}” could not be answered. It was not counted.`}
                     </p>
-                    <Button aria-disabled={!canAsk(state)} onClick={() => ask(failed.text)}>Try again</Button>
+                    {failed.reason === 'error' && (
+                      <Button
+                        aria-disabled={!canAsk(state)}
+                        onClick={() => ask(failed.text, failed.suspectId, failed.clueId)}
+                      >
+                        Try again
+                      </Button>
+                    )}
                   </div>
                 )}
               </div>
               {!outOfQuestions && (
-                <ChatInput suspectName={suspect.name} canSend={canAsk(state)} onSend={ask} />
+                <ChatInput suspectName={suspect.name} canSend={canAsk(state)} onSend={(text) => ask(text, suspect.id)} />
               )}
             </div>
           ) : (
@@ -84,6 +98,37 @@ export function CasePage() {
             {outOfQuestions && 'You have no questions left. It is time to make an accusation.'}
           </p>
         </section>
+      )}
+
+      {started && (
+        <Notebook
+          clues={caseData.clues.filter((c) => state.clues.includes(c.id))}
+          total={caseData.clues.length}
+          canShow={state.pending === null && !outOfQuestions}
+          onShow={setClueToShow}
+        />
+      )}
+
+      {clueToShow && (
+        <Modal title="Show this clue to…" onClose={() => setClueToShow(null)}>
+          <p>{clueToShow.text}</p>
+          <p className="mt-2 text-sm text-stone-400">This uses one question.</p>
+          <ul className="mt-4 space-y-2">
+            {caseData.suspects.map((s) => (
+              <li key={s.id}>
+                <Button
+                  className="w-full"
+                  onClick={() => {
+                    setClueToShow(null)
+                    ask(`Look at this: ${clueToShow.text} How do you explain it?`, s.id, clueToShow.id)
+                  }}
+                >
+                  {s.name}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Modal>
       )}
     </main>
   )

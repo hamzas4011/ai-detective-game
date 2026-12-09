@@ -7,7 +7,7 @@ export interface Game {
   caseData: Case
   state: GameState
   dispatch: Dispatch<GameAction>
-  ask: (text: string) => void
+  ask: (text: string, suspectId: string, clueId?: string) => void
 }
 
 /** The current game, shared by every page inside CaseLayout. */

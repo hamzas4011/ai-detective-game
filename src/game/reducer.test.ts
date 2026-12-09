@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { gameReducer, initialState, MAX_QUESTIONS, type GameAction, type GameState } from './reducer'
+import { MAX_QUESTIONS } from './chatLimits'
+import { gameReducer, initialState, type GameAction, type GameState } from './reducer'
 
 const run = (actions: GameAction[], from: GameState = initialState) => actions.reduce(gameReducer, from)
 const accuse: GameAction = { type: 'accuse', accusation: { suspectId: 'a', reasoning: 'because' } }
 const ask: GameAction = { type: 'ask', requestId: '1', text: ' Where were you? ' }
 
-const interrogating = run([{ type: 'start' }, { type: 'selectSuspect', suspectId: 'a' }])
+const interrogating = run([{ type: 'start', gameId: 'g' }, { type: 'selectSuspect', suspectId: 'a' }])
 const accusing = run([{ type: 'openAccusation' }], interrogating)
 const ended = run([accuse], accusing)
 
@@ -24,7 +25,7 @@ describe('phases', () => {
   })
 
   const invalid: [string, GameState, GameAction][] = [
-    ['start twice', interrogating, { type: 'start' }],
+    ['start twice', interrogating, { type: 'start', gameId: 'g' }],
     ['select before start', initialState, { type: 'selectSuspect', suspectId: 'a' }],
     ['ask before start', initialState, ask],
     ['ask during accusation', accusing, ask],
@@ -50,7 +51,7 @@ describe('questions', () => {
     expect(gameReducer(interrogating, { ...ask, text: '  ' })).toBe(interrogating)
   })
   it('needs a selected suspect', () => {
-    const state = run([{ type: 'start' }])
+    const state = run([{ type: 'start', gameId: 'g' }])
     expect(gameReducer(state, ask)).toBe(state)
   })
   it('allows one question at a time', () => {
@@ -70,17 +71,28 @@ describe('questions', () => {
     expect(state.chats.b).toBeUndefined()
     expect(state.pending).toBeNull()
   })
+  it('collects the reply while it is streamed', () => {
+    const chunk: GameAction = { type: 'replyChunk', requestId: '1', text: 'At ' }
+    const state = run([ask, chunk, { ...chunk, text: 'home' }], interrogating)
+    expect(state.pending?.text).toBe('At home')
+    expect(gameReducer(state, { ...chunk, requestId: 'old' })).toBe(state)
+  })
+  it('adds each clue once', () => {
+    const find: GameAction = { type: 'findClue', requestId: '1', clueId: 'key' }
+    expect(run([ask, find, find], interrogating).clues).toEqual(['key'])
+    expect(run([find], interrogating).clues).toEqual([])
+  })
   it('takes a failed question back and remembers it', () => {
-    const state = run([ask, { type: 'askFailed', requestId: '1' }], interrogating)
+    const state = run([ask, { type: 'askFailed', requestId: '1', reason: 'error' }], interrogating)
     expect(state.chats.a).toEqual([])
     expect(state.questionsUsed).toBe(0)
     expect(state.pending).toBeNull()
-    expect(state.failed).toEqual({ suspectId: 'a', text: 'Where were you?' })
+    expect(state.failed).toEqual({ suspectId: 'a', text: 'Where were you?', reason: 'error' })
     expect(run([{ ...ask, requestId: '2' }], state).failed).toBeNull()
   })
   it('ignores a failure of an old question', () => {
     const state = run([ask], interrogating)
-    expect(gameReducer(state, { type: 'askFailed', requestId: 'old' })).toBe(state)
+    expect(gameReducer(state, { type: 'askFailed', requestId: 'old', reason: 'error' })).toBe(state)
   })
   it('ignores a reply to an old question', () => {
     const state = run([ask], interrogating)

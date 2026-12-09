@@ -43,27 +43,42 @@
     {
       "id": "red-paint",
       "text": "The lighthouse railing was painted red the evening before. There is wet red paint on the sleeve of Ingrid's raincoat.",
-      "suspectId": "ingrid"
+      "suspectId": "ingrid",
+      "knownBy": [
+        "peter"
+      ]
     },
     {
       "id": "report",
       "text": "Henrik's unsent report says that the results from his assistant are made up.",
-      "suspectId": "ingrid"
+      "suspectId": "ingrid",
+      "knownBy": [
+        "samuel"
+      ]
     },
     {
       "id": "crates",
       "text": "Crates of untaxed cigarettes are hidden in the boathouse, and the tracks in the sand are fresh.",
-      "suspectId": "peter"
+      "suspectId": "peter",
+      "knownBy": [
+        "astrid"
+      ]
     },
     {
       "id": "contract",
       "text": "A contract for the sale of the island lies torn in two in the cottage. Only Astrid has signed it.",
-      "suspectId": "astrid"
+      "suspectId": "astrid",
+      "knownBy": [
+        "peter"
+      ]
     },
     {
       "id": "press-card",
       "text": "A press card with Samuel's photo was hidden in a paint box full of dry, unused brushes.",
-      "suspectId": "samuel"
+      "suspectId": "samuel",
+      "knownBy": [
+        "astrid"
+      ]
     }
   ],
   "solution": "Ingrid pushed Henrik. He had discovered that she made up her results and was about to send his report. She said she never left the hut, but the wet red paint on her sleeve comes from the lighthouse railing. Peter was hiding his cigarettes, Astrid her plan to sell the island and Samuel his real job."

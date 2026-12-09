@@ -1,15 +1,20 @@
 import { useEffect, useRef } from 'react'
 import type { ChatMessage } from '../types'
 
-type MessageListProps = { messages: ChatMessage[]; suspectName: string; waiting: boolean }
+type MessageListProps = {
+  messages: ChatMessage[]
+  suspectName: string
+  /** The reply so far, or null when we are not waiting for one. */
+  pendingText: string | null
+}
 
-export function MessageList({ messages, suspectName, waiting }: MessageListProps) {
+export function MessageList({ messages, suspectName, pendingText }: MessageListProps) {
   const listRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const list = listRef.current
     if (list) list.scrollTop = list.scrollHeight
-  }, [messages.length, waiting])
+  }, [messages.length, pendingText])
 
   return (
     // role="log" is a polite live region: screen readers read new messages aloud.
@@ -36,7 +41,14 @@ export function MessageList({ messages, suspectName, waiting }: MessageListProps
           <p className="wrap-anywhere">{message.text}</p>
         </div>
       ))}
-      {waiting && <p className="text-stone-400">{suspectName} is thinking…</p>}
+      {pendingText === '' && <p className="text-stone-400">{suspectName} is thinking…</p>}
+      {pendingText && (
+        // Hidden from screen readers: they get the whole reply when it is finished, not every fragment.
+        <div aria-hidden="true" className="max-w-[85%] self-start rounded-lg bg-stone-800 px-4 py-2">
+          <p className="text-sm font-semibold text-stone-300">{suspectName}</p>
+          <p className="wrap-anywhere">{pendingText}</p>
+        </div>
+      )}
     </div>
   )
 }

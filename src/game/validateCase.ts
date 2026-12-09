@@ -38,6 +38,10 @@ export function validateCase(data: unknown): Case {
   if (!ids.has(result.culpritId)) throw new Error('culpritId must match a suspect')
   for (const clue of result.clues) {
     if (!ids.has(clue.suspectId)) throw new Error(`Clue "${clue.id}" points to an unknown suspect`)
+    const { knownBy } = clue
+    if (knownBy !== undefined && !(Array.isArray(knownBy) && knownBy.every((id) => ids.has(id)))) {
+      throw new Error(`Clue "${clue.id}" is known by an unknown suspect`)
+    }
   }
   if (!result.clues.some((c) => c.suspectId === result.culpritId)) {
     throw new Error('At least one clue must point to the culprit')

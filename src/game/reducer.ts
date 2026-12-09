@@ -1,31 +1,38 @@
 import type { ChatMessage, GamePhase } from '../types'
-
-export const MAX_QUESTIONS = 30
+import { MAX_QUESTIONS } from './chatLimits'
 
 export interface Accusation {
   suspectId: string
   reasoning: string
 }
 
+export type FailReason = 'error' | 'limit'
+
 export interface GameState {
   phase: GamePhase
+  /** Lets the server limit the number of questions per game. */
+  gameId: string | null
   selectedSuspectId: string | null
   /** One conversation per suspect, keyed by suspect id. */
   chats: Record<string, ChatMessage[]>
   questionsUsed: number
-  /** The question we are waiting for an answer to. */
-  pending: { requestId: string; suspectId: string } | null
+  /** The question we are waiting for an answer to. `text` is the part of the answer received so far. */
+  pending: { requestId: string; suspectId: string; text: string } | null
   /** The last question, if it could not be answered. The player can try it again. */
-  failed: { suspectId: string; text: string } | null
+  failed: { suspectId: string; text: string; clueId?: string; reason: FailReason } | null
+  /** Ids of the clues in the notebook. */
+  clues: string[]
   accusation: Accusation | null
 }
 
 export type GameAction =
-  | { type: 'start' }
+  | { type: 'start'; gameId: string }
   | { type: 'selectSuspect'; suspectId: string }
-  | { type: 'ask'; requestId: string; text: string }
+  | { type: 'ask'; requestId: string; text: string; clueId?: string }
+  | { type: 'replyChunk'; requestId: string; text: string }
+  | { type: 'findClue'; requestId: string; clueId: string }
   | { type: 'reply'; requestId: string; text: string }
-  | { type: 'askFailed'; requestId: string }
+  | { type: 'askFailed'; requestId: string; reason: FailReason }
   | { type: 'openAccusation' }
   | { type: 'resumeInterrogation' }
   | { type: 'accuse'; accusation: Accusation }
@@ -33,11 +40,13 @@ export type GameAction =
 
 export const initialState: GameState = {
   phase: 'start',
+  gameId: null,
   selectedSuspectId: null,
   chats: {},
   questionsUsed: 0,
   pending: null,
   failed: null,
+  clues: [],
   accusation: null,
 }
 
@@ -59,7 +68,7 @@ export function canAsk(state: GameState): boolean {
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'start':
-      return state.phase === 'start' ? { ...state, phase: 'interrogation' } : state
+      return state.phase === 'start' ? { ...state, phase: 'interrogation', gameId: action.gameId } : state
 
     case 'selectSuspect':
       return state.phase === 'interrogation' ? { ...state, selectedSuspectId: action.suspectId } : state
@@ -68,14 +77,24 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const text = action.text.trim()
       const suspectId = state.selectedSuspectId
       if (!canAsk(state) || suspectId === null || text === '') return state
+      const message: ChatMessage = { role: 'player', text }
+      if (action.clueId) message.clueId = action.clueId
       return {
         ...state,
-        chats: addMessage(state, suspectId, { role: 'player', text }),
+        chats: addMessage(state, suspectId, message),
         questionsUsed: state.questionsUsed + 1,
-        pending: { requestId: action.requestId, suspectId },
+        pending: { requestId: action.requestId, suspectId, text: '' },
         failed: null,
       }
     }
+
+    case 'replyChunk':
+      if (state.pending?.requestId !== action.requestId) return state
+      return { ...state, pending: { ...state.pending, text: state.pending.text + action.text } }
+
+    case 'findClue':
+      if (state.pending?.requestId !== action.requestId || state.clues.includes(action.clueId)) return state
+      return { ...state, clues: [...state.clues, action.clueId] }
 
     case 'reply':
       // A late reply from a finished or restarted game has another id and is dropped.
@@ -91,12 +110,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       // Take the question back, so a technical error does not cost the player anything.
       const { suspectId } = state.pending
       const chat = state.chats[suspectId]
+      const { text, clueId } = chat[chat.length - 1]
       return {
         ...state,
         chats: { ...state.chats, [suspectId]: chat.slice(0, -1) },
         questionsUsed: state.questionsUsed - 1,
         pending: null,
-        failed: { suspectId, text: chat[chat.length - 1].text },
+        failed: { suspectId, text, clueId, reason: action.reason },
       }
     }
 

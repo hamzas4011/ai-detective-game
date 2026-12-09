@@ -35,12 +35,18 @@
     {
       "id": "key",
       "text": "A room key for room 12 was found on the library floor.",
-      "suspectId": "jonas"
+      "suspectId": "jonas",
+      "knownBy": [
+        "mia"
+      ]
     },
     {
       "id": "coffee-log",
       "text": "The reception log shows that Jonas got coffee at 10:40 PM.",
-      "suspectId": "jonas"
+      "suspectId": "jonas",
+      "knownBy": [
+        "mia"
+      ]
     },
     {
       "id": "wine",

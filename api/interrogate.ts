@@ -1,54 +1,55 @@
-import Anthropic from '@anthropic-ai/sdk'
-import { MAX_REPLY_LENGTH } from '../src/game/chatLimits.js'
 import { findCase } from '../server/cases.js'
-import { parseRequest } from '../server/parseRequest.js'
-import { buildSystemPrompt } from '../server/prompt.js'
-
-const REFUSAL_REPLY = 'I am not going to answer that.'
-
-let client: Anthropic | undefined
+import { getClient } from '../server/client.js'
+import { interrogate } from '../server/interrogate.js'
+import { parseRequest } from '../server/interrogateRequest.js'
+import { allowQuestion } from '../server/limits.js'
+import { store } from '../server/store.js'
+import type { InterrogationEvent } from '../src/types.js'
 
 function errorResponse(status: number, error: string) {
   return Response.json({ error }, { status })
 }
 
-/** Vercel function: POST /api/interrogate. Plays one suspect's answer with Claude. */
+/** Vercel function: POST /api/interrogate. Streams a suspect's answer as one JSON event per line. */
 export async function POST(request: Request): Promise<Response> {
   const body: unknown = await request.json().catch(() => null)
   const input = parseRequest(body)
   if (!input) return errorResponse(400, 'Invalid request')
 
-  const caseData = findCase(input.caseId)
-  const suspect = caseData?.suspects.find((s) => s.id === input.suspectId)
-  if (!caseData || !suspect) return errorResponse(404, 'Unknown case or suspect')
-
   try {
-    // Reads ANTHROPIC_API_KEY from the environment. Two tries fit inside the browser's timeout.
-    client ??= new Anthropic({ timeout: 20_000, maxRetries: 1 })
-    const message = await client.messages.create({
-      model: 'claude-haiku-5-5',
-      max_tokens: 250,
-      // Thinking counts towards max_tokens and could use it all up before the answer.
-      thinking: { type: 'disabled' },
-      system: buildSystemPrompt(caseData, suspect),
-      messages: input.messages.map((m) => ({
-        role: m.role === 'player' ? 'user' : 'assistant',
-        content: m.text,
-      })),
-    })
-    if (message.stop_reason === 'refusal') return Response.json({ reply: REFUSAL_REPLY })
+    const caseData = await findCase(input.caseId)
+    const suspect = caseData?.suspects.find((s) => s.id === input.suspectId)
+    if (!caseData || !suspect) return errorResponse(404, 'Unknown case or suspect')
+    if (!(await allowQuestion(store, request, input.gameId))) return errorResponse(429, 'Question limit reached')
 
-    const reply = message.content
-      .map((block) => (block.type === 'text' ? block.text : ''))
-      .join('')
-      .trim()
-      .slice(0, MAX_REPLY_LENGTH)
-    if (reply === '') return errorResponse(502, 'No reply')
-    return Response.json({ reply })
+    return new Response(toStream(interrogate(getClient(), caseData, suspect, input.messages)), {
+      headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store' },
+    })
   } catch (error) {
-    // Details go to the server log only, never to the browser.
     console.error('Interrogation failed:', error)
-    if (error instanceof Anthropic.RateLimitError) return errorResponse(503, 'Too busy, try again later')
     return errorResponse(502, 'Could not get a reply')
   }
+}
+
+function toStream(events: AsyncGenerator<InterrogationEvent>): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder()
+  const encode = (event: InterrogationEvent) => encoder.encode(`${JSON.stringify(event)}\n`)
+  return new ReadableStream({
+    async pull(controller) {
+      try {
+        const { done, value } = await events.next()
+        if (done) controller.close()
+        else controller.enqueue(encode(value))
+      } catch (error) {
+        // Details go to the server log only, never to the browser.
+        console.error('Interrogation failed:', error)
+        controller.enqueue(encode({ type: 'error' }))
+        controller.close()
+      }
+    },
+    // The player left: stop paying for the rest of the answer.
+    async cancel() {
+      await events.return(undefined)
+    },
+  })
 }

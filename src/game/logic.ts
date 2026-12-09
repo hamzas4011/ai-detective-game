@@ -1,4 +1,5 @@
 import type { Case } from '../types'
+import { MAX_QUESTIONS } from './chatLimits'
 import type { Accusation } from './reducer'
 
 export const MIN_REASONING = 10
@@ -7,6 +8,19 @@ export const MAX_REASONING = 500
 /** The code owns the truth: the AI never decides who is guilty. */
 export function checkAccusation(caseData: Case, suspectId: string): boolean {
   return caseData.culpritId === suspectId
+}
+
+const SOLVED_POINTS = 300
+const SPEED_POINTS = 300
+const CLUE_POINTS = 400
+export const MAX_SCORE = SOLVED_POINTS + SPEED_POINTS + CLUE_POINTS
+
+/** Clues count most, so that guessing without any questions is not the best strategy. */
+export function calculateScore(caseData: Case, correct: boolean, questionsUsed: number, cluesFound: number): number {
+  const cluePoints = Math.round((CLUE_POINTS * cluesFound) / caseData.clues.length)
+  if (!correct) return cluePoints
+  const speedPoints = Math.round((SPEED_POINTS * (MAX_QUESTIONS - questionsUsed)) / MAX_QUESTIONS)
+  return SOLVED_POINTS + speedPoints + cluePoints
 }
 
 export type AccusationErrors = Partial<Record<keyof Accusation, string>>

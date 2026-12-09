@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cases } from './loadCases'
-import { checkAccusation, MAX_REASONING, validateAccusation } from './logic'
+import { calculateScore, checkAccusation, MAX_REASONING, MAX_SCORE, validateAccusation } from './logic'
 
 const caseData = cases[0]
 const valid = { suspectId: caseData.culpritId, reasoning: 'The alibi does not hold up.' }
@@ -10,6 +10,19 @@ describe('checkAccusation', () => {
     for (const s of caseData.suspects) {
       expect(checkAccusation(caseData, s.id)).toBe(s.id === caseData.culpritId)
     }
+  })
+})
+
+describe('calculateScore', () => {
+  const all = caseData.clues.length
+  it('gives the maximum for a perfect game', () => expect(calculateScore(caseData, true, 0, all)).toBe(MAX_SCORE))
+  it('rewards fewer questions and more clues', () => {
+    expect(calculateScore(caseData, true, 10, 1)).toBeGreaterThan(calculateScore(caseData, true, 20, 1))
+    expect(calculateScore(caseData, true, 10, 2)).toBeGreaterThan(calculateScore(caseData, true, 10, 1))
+  })
+  it('only counts clues when the accusation is wrong', () => {
+    expect(calculateScore(caseData, false, 0, 0)).toBe(0)
+    expect(calculateScore(caseData, false, 5, all)).toBe(400)
   })
 })
 
