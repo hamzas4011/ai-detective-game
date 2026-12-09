@@ -1,0 +1,70 @@
+{
+  "id": "the-silent-lighthouse",
+  "title": "The Silent Lighthouse",
+  "description": "Professor Henrik Vale fell from the top of the lighthouse in thick fog. The railing is sound and freshly painted, so he must have been pushed. No boat has left the island.",
+  "time": "Tuesday, 6:30 AM",
+  "place": "Skarv Island, the lighthouse",
+  "suspects": [
+    {
+      "id": "ingrid",
+      "name": "Ingrid Solberg",
+      "personality": "Research assistant. Clever, formal and careful with every word.",
+      "alibi": "Says she was labelling samples in the research hut from 6:00 AM.",
+      "secret": "Made up the results in her research, which would end her career if it came out.",
+      "lie": "Says she never left the hut, but climbed the lighthouse to talk to Henrik."
+    },
+    {
+      "id": "peter",
+      "name": "Peter Nygaard",
+      "personality": "Boatman. Gruff, dry sense of humour, dislikes questions.",
+      "alibi": "Says he was mending nets by the pier.",
+      "secret": "Smuggles cigarettes and hides them in the boathouse.",
+      "lie": "Says the boathouse has been locked all week, but was there moving crates at 6:30 AM."
+    },
+    {
+      "id": "astrid",
+      "name": "Astrid Vale",
+      "personality": "Henrik's sister. Grieving, proud and sharp-tongued.",
+      "alibi": "Says she was asleep in the keeper's cottage.",
+      "secret": "Wanted to sell the island against Henrik's will.",
+      "lie": "Says she and Henrik agreed about everything, but they argued about the sale the night before."
+    },
+    {
+      "id": "samuel",
+      "name": "Samuel Finch",
+      "personality": "Visiting painter. Friendly, dreamy and loses track of time.",
+      "alibi": "Says he was painting the sunrise on the beach.",
+      "secret": "Is not a painter but a journalist writing about the research on the island.",
+      "lie": "Says he was painting the sunrise, but nobody could see it in the fog: he was reading Henrik's papers in the cottage."
+    }
+  ],
+  "culpritId": "ingrid",
+  "clues": [
+    {
+      "id": "red-paint",
+      "text": "The lighthouse railing was painted red the evening before. There is wet red paint on the sleeve of Ingrid's raincoat.",
+      "suspectId": "ingrid"
+    },
+    {
+      "id": "report",
+      "text": "Henrik's unsent report says that the results from his assistant are made up.",
+      "suspectId": "ingrid"
+    },
+    {
+      "id": "crates",
+      "text": "Crates of untaxed cigarettes are hidden in the boathouse, and the tracks in the sand are fresh.",
+      "suspectId": "peter"
+    },
+    {
+      "id": "contract",
+      "text": "A contract for the sale of the island lies torn in two in the cottage. Only Astrid has signed it.",
+      "suspectId": "astrid"
+    },
+    {
+      "id": "press-card",
+      "text": "A press card with Samuel's photo was hidden in a paint box full of dry, unused brushes.",
+      "suspectId": "samuel"
+    }
+  ],
+  "solution": "Ingrid pushed Henrik. He had discovered that she made up her results and was about to send his report. She said she never left the hut, but the wet red paint on her sleeve comes from the lighthouse railing. Peter was hiding his cigarettes, Astrid her plan to sell the island and Samuel his real job."
+}

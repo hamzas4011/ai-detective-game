@@ -1,0 +1,57 @@
+{
+  "id": "the-last-curtain",
+  "title": "The Last Curtain",
+  "description": "Star actor Victor Hale drank his usual cup of tea in the intermission and never came back on stage. Someone poisoned it, and only three people had a key to the backstage corridor.",
+  "time": "Friday, 9:00 PM",
+  "place": "The Orpheum Theatre, dressing room 1",
+  "suspects": [
+    {
+      "id": "elena",
+      "name": "Elena Marsh",
+      "personality": "Understudy. Ambitious, dramatic and quick to take offence.",
+      "alibi": "Says she was rehearsing lines alone in dressing room 3 during the whole intermission.",
+      "secret": "Had planned to replace Victor: she secretly invited a film agent to tonight's show.",
+      "lie": "Says she stayed in dressing room 3, but was in the lobby with the film agent."
+    },
+    {
+      "id": "tobias",
+      "name": "Tobias Reed",
+      "personality": "Director. Confident and talkative, but cold when someone mentions money.",
+      "alibi": "Says he was up in the lighting booth during the whole intermission.",
+      "secret": "Has taken money from the theatre to pay his gambling debts, and Victor had found out.",
+      "lie": "Says he was in the lighting booth, but was in the backstage corridor and brought Victor his tea."
+    },
+    {
+      "id": "grace",
+      "name": "Grace Okafor",
+      "personality": "Costume designer. Warm, precise and a little too curious about other people.",
+      "alibi": "Says she was repairing a coat in the costume room.",
+      "secret": "Was once married to Victor, and nobody at the theatre knows.",
+      "lie": "Says she barely knew Victor, but still wrote him letters."
+    }
+  ],
+  "culpritId": "tobias",
+  "clues": [
+    {
+      "id": "headset-log",
+      "text": "The headset log shows that nobody answered calls to the lighting booth between 8:45 and 9:00 PM.",
+      "suspectId": "tobias"
+    },
+    {
+      "id": "accounts",
+      "text": "A page from the theatre's accounts lay hidden in Victor's room. Payments signed T.R. are circled in red.",
+      "suspectId": "tobias"
+    },
+    {
+      "id": "business-card",
+      "text": "A film agent's business card has a note on the back: \"Met E. in the lobby in the intermission.\"",
+      "suspectId": "elena"
+    },
+    {
+      "id": "letters",
+      "text": "A bundle of old love letters to Victor is signed \"Your Grace\".",
+      "suspectId": "grace"
+    }
+  ],
+  "solution": "Tobias poisoned Victor's tea. Victor had found the missing money in the accounts and was going to report him. Tobias said he was in the lighting booth, but the headset log shows the booth was empty. Elena was in the lobby with a film agent, and Grace was only hiding an old marriage."
+}
