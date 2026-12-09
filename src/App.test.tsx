@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -30,6 +30,33 @@ async function startGame() {
   await user.click(button('Start the interrogation'))
   return user
 }
+
+describe('home page', () => {
+  const daily = { ...caseData, id: 'daily-2026-01-31', title: 'The Daily Murder' }
+
+  it('shows the daily case and opens it', async () => {
+    fetchMock.mockImplementation(async () => Response.json(daily))
+    const user = renderAt('/')
+    await user.click(await screen.findByRole('link', { name: 'Start: The Daily Murder' }))
+    expect(await screen.findByRole('heading', { name: 'The Daily Murder' })).toHaveFocus()
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe('/api/daily?date=2026-01-31')
+  })
+
+  it('works without a daily case', async () => {
+    fetchMock.mockImplementation(async () => new Response(null, { status: 503 }))
+    renderAt('/')
+    expect(screen.getByRole('link', { name: `Start: ${caseData.title}` })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText("Today's case")).not.toBeInTheDocument())
+  })
+
+  it('offers to continue a game', async () => {
+    await startGame()
+    cleanup()
+    renderAt('/')
+    expect(screen.getByRole('link', { name: `Continue: ${caseData.title}` })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText("Today's case")).not.toBeInTheDocument())
+  })
+})
 
 describe('interrogation', () => {
   it('shows a not found page for an unknown case', () => {
