@@ -21,16 +21,6 @@ export function HomePage() {
         {cases.map((c) => <li key={c.id}><CaseCard caseData={c} /></li>)}
       </ul>
       <DailyCaseCard />
-      <section aria-labelledby="about-heading" className="mt-10 max-w-2xl">
-        <h2 id="about-heading" className="text-2xl font-bold">How it is built</h2>
-        <p className="mt-3 text-stone-300">
-          React, TypeScript and the Claude API. The AI plays one suspect at a time and is never told who did it, so it
-          cannot be tricked into revealing it. Try!
-        </p>
-        <a href="https://github.com/hamzas4011/ai-detective-game" className="mt-3 inline-block text-amber-300 underline">
-          See the code on GitHub
-        </a>
-      </section>
     </main>
   )
 }
