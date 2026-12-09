@@ -1,6 +1,7 @@
 import { Link, Navigate } from 'react-router'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
+import { PageHeading } from '../components/PageHeading'
 import { checkAccusation } from '../game/logic'
 import { useGame } from '../game/useGame'
 
@@ -15,7 +16,7 @@ export function ResultPage() {
 
   return (
     <main className="mx-auto max-w-3xl p-6">
-      <h1 className="text-3xl font-bold">{correct ? 'Case solved!' : 'Wrong suspect'}</h1>
+      <PageHeading>{correct ? 'Case solved!' : 'Wrong suspect'}</PageHeading>
       <p className="mt-4">
         {correct
           ? `You were right: ${accused?.name} is the murderer.`

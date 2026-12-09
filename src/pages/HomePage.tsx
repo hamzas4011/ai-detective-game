@@ -1,10 +1,11 @@
 import { CaseCard } from '../components/CaseCard'
+import { PageHeading } from '../components/PageHeading'
 import { cases } from '../game/loadCases'
 
 export function HomePage() {
   return (
     <main className="mx-auto max-w-5xl p-6 py-12">
-      <h1 className="text-4xl font-bold sm:text-5xl">AI Detective Game</h1>
+      <PageHeading className="text-4xl sm:text-5xl">AI Detective Game</PageHeading>
       <p className="mt-4 max-w-xl text-lg text-stone-300">
         Question the suspects, find the lie, name the murderer. You have 30 questions.
       </p>

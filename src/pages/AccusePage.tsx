@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 import { Button } from '../components/Button'
+import { PageHeading } from '../components/PageHeading'
 import { MAX_REASONING, validateAccusation, type AccusationErrors } from '../game/logic'
 import { useGame } from '../game/useGame'
 
@@ -30,7 +31,7 @@ export function AccusePage() {
 
   return (
     <main className="mx-auto max-w-3xl p-6">
-      <h1 className="text-3xl font-bold">Make your accusation</h1>
+      <PageHeading>Make your accusation</PageHeading>
       <p className="mt-2 text-stone-300">{caseData.title}. You only get one try.</p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-6">

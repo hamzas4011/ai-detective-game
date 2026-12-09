@@ -92,6 +92,8 @@ describe('accusation', () => {
 
   it('shows errors and focuses the first invalid field', async () => {
     const user = await openAccusation()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+    expect(document.title).toBe('Make your accusation – AI Detective Game')
     await user.click(button('Accuse'))
     expect(screen.getAllByRole('alert')).toHaveLength(2)
     expect(screen.getAllByRole('radio')[0]).toHaveFocus()

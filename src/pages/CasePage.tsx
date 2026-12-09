@@ -6,6 +6,7 @@ import { MessageList } from '../components/MessageList'
 import { QuestionCounter } from '../components/QuestionCounter'
 import { SuspectCard } from '../components/SuspectCard'
 import { buttonStyles } from '../components/buttonStyles'
+import { PageHeading } from '../components/PageHeading'
 import { canAsk, MAX_QUESTIONS } from '../game/reducer'
 import { useGame } from '../game/useGame'
 
@@ -23,7 +24,7 @@ export function CasePage() {
 
   return (
     <main className="mx-auto max-w-5xl p-6">
-      <h1 className="text-3xl font-bold">{caseData.title}</h1>
+      <PageHeading>{caseData.title}</PageHeading>
       <p className="mt-2 text-stone-400">{caseData.place} – {caseData.time}</p>
       <p className="mt-4 max-w-2xl">{caseData.description}</p>
 
