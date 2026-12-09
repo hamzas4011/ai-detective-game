@@ -11,7 +11,18 @@
       "personality": "Research assistant. Clever, formal and careful with every word.",
       "alibi": "Says she was labelling samples in the research hut from 6:00 AM.",
       "secret": "Made up the results in her research, which would end her career if it came out.",
-      "lie": "Says she never left the hut, but climbed the lighthouse to talk to Henrik."
+      "lie": "Says she never left the hut, but climbed the lighthouse to talk to Henrik.",
+      "suggestions": [
+        {
+          "question": "Where were you at 6:30 AM?",
+          "backupReply": "In the research hut, labelling samples. I did not leave it."
+        },
+        {
+          "question": "Can I see your raincoat?",
+          "backupReply": "The red on the sleeve? It is only paint. I must have brushed against something.",
+          "clueId": "red-paint"
+        }
+      ]
     },
     {
       "id": "peter",
@@ -19,7 +30,19 @@
       "personality": "Boatman. Gruff, dry sense of humour, dislikes questions.",
       "alibi": "Says he was mending nets by the pier.",
       "secret": "Smuggles cigarettes and hides them in the boathouse.",
-      "lie": "Says the boathouse has been locked all week, but was there moving crates at 6:30 AM."
+      "lie": "Says the boathouse has been locked all week, but was there moving crates at 6:30 AM.",
+      "suggestions": [
+        {
+          "question": "What is in the boathouse?",
+          "backupReply": "Cigarettes. Nobody paid tax on them. Happy now?",
+          "clueId": "crates"
+        },
+        {
+          "question": "Did you notice anything about Ingrid?",
+          "backupReply": "Wet red paint on her sleeve. The only fresh paint here is on the lighthouse railing.",
+          "clueId": "red-paint"
+        }
+      ]
     },
     {
       "id": "astrid",
@@ -27,7 +50,19 @@
       "personality": "Henrik's sister. Grieving, proud and sharp-tongued.",
       "alibi": "Says she was asleep in the keeper's cottage.",
       "secret": "Wanted to sell the island against Henrik's will.",
-      "lie": "Says she and Henrik agreed about everything, but they argued about the sale the night before."
+      "lie": "Says she and Henrik agreed about everything, but they argued about the sale the night before.",
+      "suggestions": [
+        {
+          "question": "Did you and Henrik argue?",
+          "backupReply": "He tore up my contract to sell the island. I am not proud of how I shouted.",
+          "clueId": "contract"
+        },
+        {
+          "question": "What do you think of Samuel?",
+          "backupReply": "A painter with dry brushes? I saw a press card in that paint box of his.",
+          "clueId": "press-card"
+        }
+      ]
     },
     {
       "id": "samuel",
@@ -35,7 +70,19 @@
       "personality": "Visiting painter. Friendly, dreamy and loses track of time.",
       "alibi": "Says he was painting the sunrise on the beach.",
       "secret": "Is not a painter but a journalist writing about the research on the island.",
-      "lie": "Says he was painting the sunrise, but nobody could see it in the fog: he was reading Henrik's papers in the cottage."
+      "lie": "Says he was painting the sunrise, but nobody could see it in the fog: he was reading Henrik's papers in the cottage.",
+      "suggestions": [
+        {
+          "question": "Are you really a painter?",
+          "backupReply": "No. I am a journalist. You have seen my press card, I suppose.",
+          "clueId": "press-card"
+        },
+        {
+          "question": "What was in Henrik's papers?",
+          "backupReply": "A report he never sent. It said his assistant's results were made up.",
+          "clueId": "report"
+        }
+      ]
     }
   ],
   "culpritId": "ingrid",

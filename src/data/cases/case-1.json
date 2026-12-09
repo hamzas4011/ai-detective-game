@@ -11,7 +11,18 @@
       "personality": "Chef. Busy, curt in her answers and easily irritated.",
       "alibi": "Says she was in the kitchen all evening.",
       "secret": "Has been stealing expensive wine from the cellar for months.",
-      "lie": "Says she never left the kitchen, but was in the wine cellar at 10:45 PM."
+      "lie": "Says she never left the kitchen, but was in the wine cellar at 10:45 PM.",
+      "suggestions": [
+        {
+          "question": "Where were you at 11 PM?",
+          "backupReply": "In the kitchen, all evening. Some of us have work to do."
+        },
+        {
+          "question": "Why is wine missing from the cellar?",
+          "backupReply": "Fine! Three bottles are gone, and yes, I took them. But I never touched Arne.",
+          "clueId": "wine"
+        }
+      ]
     },
     {
       "id": "jonas",
@@ -19,7 +30,18 @@
       "personality": "Arne's nephew. Charming, but nervous when pressed.",
       "alibi": "Says he was asleep in his room from 10:00 PM.",
       "secret": "Inherits the hotel and needed money fast.",
-      "lie": "Says he was asleep, but was in the library arguing with Arne."
+      "lie": "Says he was asleep, but was in the library arguing with Arne.",
+      "suggestions": [
+        {
+          "question": "Where were you at 11 PM?",
+          "backupReply": "Asleep. I went up to my room at ten, I swear."
+        },
+        {
+          "question": "Where is your room key?",
+          "backupReply": "My key? To room 12? I... must have dropped it. In the library, they say? How odd.",
+          "clueId": "key"
+        }
+      ]
     },
     {
       "id": "mia",
@@ -27,7 +49,19 @@
       "personality": "Receptionist. Polite, observant and cautious.",
       "alibi": "Sat at the reception desk all evening.",
       "secret": "Is about to quit and start at a competing hotel.",
-      "lie": "Says she didn't hear anything, but heard arguing from the library."
+      "lie": "Says she didn't hear anything, but heard arguing from the library.",
+      "suggestions": [
+        {
+          "question": "Did you see Jonas that night?",
+          "backupReply": "I should not say this, but the log shows he got coffee at 10:40 PM.",
+          "clueId": "coffee-log"
+        },
+        {
+          "question": "What are you hiding in your bag?",
+          "backupReply": "Just a job application, to another hotel. Please do not tell anyone.",
+          "clueId": "application"
+        }
+      ]
     }
   ],
   "culpritId": "jonas",

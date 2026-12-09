@@ -54,6 +54,14 @@ function GameProvider({ caseData }: { caseData: Case }) {
       dispatch({ type: 'reply', requestId, text: reply })
     } catch (error) {
       console.error(error)
+      const backup = caseData.suspects
+        .find((s) => s.id === suspectId)
+        ?.suggestions?.find((s) => s.question === question)
+      if (backup) {
+        if (backup.clueId) dispatch({ type: 'findClue', requestId, clueId: backup.clueId })
+        dispatch({ type: 'reply', requestId, text: backup.backupReply, backup: true })
+        return
+      }
       dispatch({ type: 'askFailed', requestId, reason: error instanceof LimitError ? 'limit' : 'error' })
     }
   }

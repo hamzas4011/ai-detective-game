@@ -31,7 +31,7 @@ export type GameAction =
   | { type: 'ask'; requestId: string; text: string; clueId?: string }
   | { type: 'replyChunk'; requestId: string; text: string }
   | { type: 'findClue'; requestId: string; clueId: string }
-  | { type: 'reply'; requestId: string; text: string }
+  | { type: 'reply'; requestId: string; text: string; backup?: boolean }
   | { type: 'askFailed'; requestId: string; reason: FailReason }
   | { type: 'openAccusation' }
   | { type: 'resumeInterrogation' }
@@ -96,14 +96,17 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.pending?.requestId !== action.requestId || state.clues.includes(action.clueId)) return state
       return { ...state, clues: [...state.clues, action.clueId] }
 
-    case 'reply':
+    case 'reply': {
       // A late reply from a finished or restarted game has another id and is dropped.
       if (state.pending?.requestId !== action.requestId) return state
+      const reply: ChatMessage = { role: 'suspect', text: action.text }
+      if (action.backup) reply.backup = true
       return {
         ...state,
-        chats: addMessage(state, state.pending.suspectId, { role: 'suspect', text: action.text }),
+        chats: addMessage(state, state.pending.suspectId, reply),
         pending: null,
       }
+    }
 
     case 'askFailed': {
       if (state.pending?.requestId !== action.requestId) return state

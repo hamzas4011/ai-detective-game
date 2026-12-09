@@ -6,6 +6,8 @@ A murder mystery in the browser. Question suspects played by Claude, find the li
 
 *Recorded with scripted replies in place of the AI.*
 
+**Try it in two minutes:** press *Play now*, click the suggested questions, then make your accusation. No login needed.
+
 ## Features
 
 - Three hand-written cases, plus a daily case written by AI and shared by everyone

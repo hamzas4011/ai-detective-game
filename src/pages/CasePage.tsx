@@ -6,6 +6,7 @@ import { MessageList } from '../components/MessageList'
 import { Modal } from '../components/Modal'
 import { Notebook } from '../components/Notebook'
 import { QuestionCounter } from '../components/QuestionCounter'
+import { SuggestedQuestions } from '../components/SuggestedQuestions'
 import { SuspectCard } from '../components/SuspectCard'
 import { buttonStyles } from '../components/buttonStyles'
 import { PageHeading } from '../components/PageHeading'
@@ -13,6 +14,8 @@ import { MAX_QUESTIONS } from '../game/chatLimits'
 import { canAsk } from '../game/reducer'
 import { useGame } from '../game/useGame'
 import type { Clue } from '../types'
+
+const DEFAULT_QUESTIONS = ['Where were you when it happened?', 'What are you hiding?', 'Who do you suspect?']
 
 export function CasePage() {
   const { caseData, state, dispatch, ask } = useGame()
@@ -24,7 +27,10 @@ export function CasePage() {
 
   // A transition, so that the change of phase is animated.
   function start() {
-    startTransition(() => dispatch({ type: 'start', gameId: crypto.randomUUID() }))
+    startTransition(() => {
+      dispatch({ type: 'start', gameId: crypto.randomUUID() })
+      dispatch({ type: 'selectSuspect', suspectId: caseData.suspects[0].id })
+    })
   }
 
   // Coming back from the accusation page continues the interrogation.
@@ -92,6 +98,14 @@ export function CasePage() {
                   </div>
                 )}
               </div>
+              {!outOfQuestions && (
+                <SuggestedQuestions
+                  questions={suspect.suggestions?.map((s) => s.question) ?? DEFAULT_QUESTIONS}
+                  asked={state.chats[suspect.id] ?? []}
+                  canSend={canAsk(state)}
+                  onSend={(text) => ask(text, suspect.id)}
+                />
+              )}
               {!outOfQuestions && (
                 <ChatInput suspectName={suspect.name} canSend={canAsk(state)} onSend={(text) => ask(text, suspect.id)} />
               )}

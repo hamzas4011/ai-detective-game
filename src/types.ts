@@ -1,3 +1,12 @@
+/** A question the player can ask with one click. */
+export interface Suggestion {
+  question: string
+  /** Used if the AI is unavailable, so that the game can always be played. */
+  backupReply: string
+  /** The clue that the backup reply reveals. */
+  clueId?: string
+}
+
 export interface Suspect {
   id: string
   name: string
@@ -5,6 +14,7 @@ export interface Suspect {
   alibi: string
   secret: string
   lie: string
+  suggestions?: Suggestion[]
 }
 
 export interface Clue {
@@ -34,6 +44,8 @@ export interface ChatMessage {
   text: string
   /** Set when the player shows a clue from the notebook. */
   clueId?: string
+  /** Set when the AI was unavailable and the reply comes from the case file. */
+  backup?: boolean
 }
 
 /** What /api/interrogate streams to the browser, as one JSON object per line. */

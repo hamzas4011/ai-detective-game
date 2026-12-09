@@ -19,6 +19,7 @@ export function MessageList({ messages, suspectName, pendingText }: MessageListP
   return (
     // role="log" is a polite live region: screen readers read new messages aloud.
     <div
+      id="chat-log"
       ref={listRef}
       role="log"
       aria-live="polite"
@@ -39,6 +40,7 @@ export function MessageList({ messages, suspectName, pendingText }: MessageListP
             {message.role === 'player' ? 'You' : suspectName}
           </p>
           <p className="wrap-anywhere">{message.text}</p>
+          {message.backup && <p className="mt-1 text-sm text-stone-400">The AI is busy, so this answer is pre-written.</p>}
         </div>
       ))}
       {pendingText === '' && <p className="text-stone-400">{suspectName} is thinking…</p>}

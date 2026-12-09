@@ -31,6 +31,17 @@ export function validateCase(data: unknown): Case {
   }
   for (const c of clues) requireStrings(c, ['id', 'text', 'suspectId'], 'Clue')
 
+  for (const { suggestions } of suspects) {
+    if (suggestions === undefined) continue
+    if (!Array.isArray(suggestions)) throw new Error('Suggestions must be a list')
+    for (const s of suggestions) {
+      requireStrings(s, ['question', 'backupReply'], 'Suggestion')
+      if (s.clueId !== undefined && !clues.some((c) => c.id === s.clueId)) {
+        throw new Error('A suggestion points to an unknown clue')
+      }
+    }
+  }
+
   const result = data as unknown as Case
   requireUniqueIds(result.suspects, 'Suspects')
   requireUniqueIds(result.clues, 'Clues')

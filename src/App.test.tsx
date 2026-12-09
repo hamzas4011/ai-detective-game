@@ -66,8 +66,8 @@ describe('interrogation', () => {
 
   it('asks a question, shows the reply and counts it', async () => {
     const user = await startGame()
-    await user.click(button(`Question ${first.name}`))
     const input = screen.getByLabelText(`Your question to ${first.name}`)
+    // The first suspect is selected, so the player can ask right away.
     expect(input).toHaveFocus()
     await user.type(input, 'Where were you?{Enter}')
     expect(screen.getByText('Where were you?')).toBeInTheDocument()
@@ -107,6 +107,19 @@ describe('interrogation', () => {
     expect(await screen.findByText('I was at home.')).toBeInTheDocument()
     expect(screen.getByText('Questions used: 2 of 30')).toBeInTheDocument()
     expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body)).messages[0].clueId).toBe(clue.id)
+  })
+
+  it.each([429, 502])('answers suggested questions even when the AI fails with %s', async (status) => {
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {})
+    fetchMock.mockResolvedValueOnce(new Response(null, { status }))
+    const user = await startGame()
+    const suggestion = first.suggestions!.find((s) => s.clueId)!
+    await user.click(button(suggestion.question))
+    expect(screen.getByRole('log')).toHaveFocus()
+    expect(await screen.findByText(suggestion.backupReply)).toBeInTheDocument()
+    expect(screen.getByText(/this answer is pre-written/)).toBeInTheDocument()
+    expect(screen.getByText(`Clues found: 1 of ${caseData.clues.length}`)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: suggestion.question })).not.toBeInTheDocument()
   })
 
   it('tells the player about the limit', async () => {
