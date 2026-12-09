@@ -13,6 +13,7 @@ export function CasePage() {
   const { caseData, state, dispatch, ask } = useGame()
   const started = state.phase !== 'start'
   const suspect = caseData.suspects.find((s) => s.id === state.selectedSuspectId)
+  const failed = state.failed?.suspectId === suspect?.id ? state.failed : null
   const outOfQuestions = state.questionsUsed >= MAX_QUESTIONS
 
   // Coming back from the accusation page continues the interrogation.
@@ -61,6 +62,16 @@ export function CasePage() {
                 suspectName={suspect.name}
                 waiting={state.pending?.suspectId === suspect.id}
               />
+              <div role="alert">
+                {failed && (
+                  <div className="mt-4 flex flex-wrap items-center gap-4">
+                    <p className="wrap-anywhere">
+                      Your question “{failed.text}” could not be answered. It was not counted.
+                    </p>
+                    <Button aria-disabled={!canAsk(state)} onClick={() => ask(failed.text)}>Try again</Button>
+                  </div>
+                )}
+              </div>
               {!outOfQuestions && (
                 <ChatInput suspectName={suspect.name} canSend={canAsk(state)} onSend={ask} />
               )}

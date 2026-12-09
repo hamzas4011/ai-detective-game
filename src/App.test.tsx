@@ -1,13 +1,20 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { cases } from './game/loadCases'
 
 const caseData = cases[0]
 const [first, second] = caseData.suspects
 const button = (name: string) => screen.getByRole('button', { name })
+
+const fetchMock = vi.fn<typeof fetch>()
+beforeEach(() => {
+  fetchMock.mockReset()
+  fetchMock.mockImplementation(async () => Response.json({ reply: 'I was at home.' }))
+  vi.stubGlobal('fetch', fetchMock)
+})
 
 function renderAt(path: string) {
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
@@ -34,7 +41,24 @@ describe('interrogation', () => {
     await user.type(input, 'Where were you?{Enter}')
     expect(screen.getByText('Where were you?')).toBeInTheDocument()
     expect(screen.getByText('Questions used: 1 of 30')).toBeInTheDocument()
-    expect(await screen.findByText(/already told you/, {}, { timeout: 2000 })).toBeInTheDocument()
+    expect(await screen.findByText('I was at home.')).toBeInTheDocument()
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
+      caseId: caseData.id,
+      suspectId: first.id,
+      messages: [{ role: 'player', text: 'Where were you?' }],
+    })
+  })
+
+  it('does not count a failed question and can try it again', async () => {
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {})
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 502 }))
+    const user = await startGame()
+    await user.click(button(`Question ${first.name}`))
+    await user.type(screen.getByRole('textbox'), 'Where were you?{Enter}')
+    await user.click(await screen.findByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('I was at home.')).toBeInTheDocument()
+    expect(screen.getByText('Questions used: 1 of 30')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
   })
 
   it('keeps a separate conversation for each suspect', async () => {

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/interrogate.ts": {
+      "includeFiles": "src/data/cases/**",
+      "maxDuration": 60
+    }
+  }
+}
