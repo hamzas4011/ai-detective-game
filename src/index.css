@@ -15,3 +15,18 @@
     outline-offset: 2px;
   }
 }
+
+/* <ViewTransition> in App.tsx fades between pages and phases. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { Button } from '../components/Button'
 import { ChatInput } from '../components/ChatInput'
@@ -22,6 +22,11 @@ export function CasePage() {
   const failed = state.failed?.suspectId === suspect?.id ? state.failed : null
   const outOfQuestions = state.questionsUsed >= MAX_QUESTIONS
 
+  // A transition, so that the change of phase is animated.
+  function start() {
+    startTransition(() => dispatch({ type: 'start', gameId: crypto.randomUUID() }))
+  }
+
   // Coming back from the accusation page continues the interrogation.
   useEffect(() => dispatch({ type: 'resumeInterrogation' }), [dispatch])
 
@@ -34,7 +39,7 @@ export function CasePage() {
       <p className="mt-4 max-w-2xl">{caseData.description}</p>
 
       {!started && (
-        <Button className="mt-6" onClick={() => dispatch({ type: 'start', gameId: crypto.randomUUID() })}>Start the interrogation</Button>
+        <Button className="mt-6" onClick={start}>Start the interrogation</Button>
       )}
       {started && (
         <div className="mt-6 flex flex-wrap items-center gap-6">
