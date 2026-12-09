@@ -1,7 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
+import { MAX_QUESTION_LENGTH } from '../game/chatLimits'
 import { Button } from './Button'
-
-const MAX_LENGTH = 300
 
 type ChatInputProps = { suspectName: string; canSend: boolean; onSend: (text: string) => void }
 
@@ -26,7 +25,7 @@ export function ChatInput({ suspectName, canSend, onSend }: ChatInputProps) {
           id={id}
           autoFocus
           autoComplete="off"
-          maxLength={MAX_LENGTH}
+          maxLength={MAX_QUESTION_LENGTH}
           value={text}
           onChange={(event) => setText(event.target.value)}
           className="grow rounded-md border border-stone-500 bg-stone-900 px-4 py-2.5"

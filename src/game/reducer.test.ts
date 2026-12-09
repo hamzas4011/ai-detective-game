@@ -70,6 +70,18 @@ describe('questions', () => {
     expect(state.chats.b).toBeUndefined()
     expect(state.pending).toBeNull()
   })
+  it('takes a failed question back and remembers it', () => {
+    const state = run([ask, { type: 'askFailed', requestId: '1' }], interrogating)
+    expect(state.chats.a).toEqual([])
+    expect(state.questionsUsed).toBe(0)
+    expect(state.pending).toBeNull()
+    expect(state.failed).toEqual({ suspectId: 'a', text: 'Where were you?' })
+    expect(run([{ ...ask, requestId: '2' }], state).failed).toBeNull()
+  })
+  it('ignores a failure of an old question', () => {
+    const state = run([ask], interrogating)
+    expect(gameReducer(state, { type: 'askFailed', requestId: 'old' })).toBe(state)
+  })
   it('ignores a reply to an old question', () => {
     const state = run([ask], interrogating)
     expect(gameReducer(state, { type: 'reply', requestId: 'old', text: 'x' })).toBe(state)

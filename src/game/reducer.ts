@@ -15,6 +15,8 @@ export interface GameState {
   questionsUsed: number
   /** The question we are waiting for an answer to. */
   pending: { requestId: string; suspectId: string } | null
+  /** The last question, if it could not be answered. The player can try it again. */
+  failed: { suspectId: string; text: string } | null
   accusation: Accusation | null
 }
 
@@ -23,6 +25,7 @@ export type GameAction =
   | { type: 'selectSuspect'; suspectId: string }
   | { type: 'ask'; requestId: string; text: string }
   | { type: 'reply'; requestId: string; text: string }
+  | { type: 'askFailed'; requestId: string }
   | { type: 'openAccusation' }
   | { type: 'resumeInterrogation' }
   | { type: 'accuse'; accusation: Accusation }
@@ -34,6 +37,7 @@ export const initialState: GameState = {
   chats: {},
   questionsUsed: 0,
   pending: null,
+  failed: null,
   accusation: null,
 }
 
@@ -69,6 +73,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         chats: addMessage(state, suspectId, { role: 'player', text }),
         questionsUsed: state.questionsUsed + 1,
         pending: { requestId: action.requestId, suspectId },
+        failed: null,
       }
     }
 
@@ -80,6 +85,20 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         chats: addMessage(state, state.pending.suspectId, { role: 'suspect', text: action.text }),
         pending: null,
       }
+
+    case 'askFailed': {
+      if (state.pending?.requestId !== action.requestId) return state
+      // Take the question back, so a technical error does not cost the player anything.
+      const { suspectId } = state.pending
+      const chat = state.chats[suspectId]
+      return {
+        ...state,
+        chats: { ...state.chats, [suspectId]: chat.slice(0, -1) },
+        questionsUsed: state.questionsUsed - 1,
+        pending: null,
+        failed: { suspectId, text: chat[chat.length - 1].text },
+      }
+    }
 
     case 'openAccusation':
       return state.phase === 'interrogation' ? { ...state, phase: 'accusation' } : state
