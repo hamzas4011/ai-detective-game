@@ -14,22 +14,26 @@ export function pointsToCulprit(caseData: Case, clue: Clue): boolean {
   return clue.suspectId === caseData.culpritId
 }
 
-const SOLVED_POINTS = 300
-const SPEED_POINTS = 300
-const CLUE_POINTS = 400
-export const MAX_SCORE = SOLVED_POINTS + SPEED_POINTS + CLUE_POINTS
-
 export function maxQuestions(caseData: Case): number {
   return caseData.suspects.length * QUESTIONS_PER_SUSPECT
 }
 
-/** Clues count most, so that guessing without any questions is not the best strategy. */
-export function calculateScore(caseData: Case, correct: boolean, questionsUsed: number, cluesFound: number): number {
-  const cluePoints = Math.round((CLUE_POINTS * cluesFound) / caseData.clues.length)
-  if (!correct) return cluePoints
-  const max = maxQuestions(caseData)
-  const speedPoints = Math.round((SPEED_POINTS * Math.max(0, max - questionsUsed)) / max)
-  return SOLVED_POINTS + speedPoints + cluePoints
+export interface Rank {
+  /** 0 to 3. */
+  stars: number
+  title: string
+}
+
+/**
+ * Stars instead of points, so the result is clear at a glance. Based on clues,
+ * so a lucky guess without any questions is not the best result.
+ */
+export function rankGame(caseData: Case, correct: boolean, foundClueIds: string[]): Rank {
+  if (!correct) return { stars: 0, title: 'The murderer got away' }
+  const found = (c: Clue) => foundClueIds.includes(c.id)
+  if (caseData.clues.filter((c) => pointsToCulprit(caseData, c)).every(found)) return { stars: 3, title: 'Master detective' }
+  if (caseData.clues.some(found)) return { stars: 2, title: 'Good detective' }
+  return { stars: 1, title: 'Lucky guess' }
 }
 
 export type AccusationErrors = Partial<Record<keyof Accusation, string>>

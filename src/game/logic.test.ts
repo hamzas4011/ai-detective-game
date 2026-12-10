@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cases } from './loadCases'
-import { calculateScore, checkAccusation, MAX_REASONING, MAX_SCORE, validateAccusation } from './logic'
+import { checkAccusation, MAX_REASONING, rankGame, validateAccusation } from './logic'
 
 const caseData = cases[0]
 const valid = { suspectId: caseData.culpritId, reasoning: 'The alibi does not hold up.' }
@@ -13,16 +13,17 @@ describe('checkAccusation', () => {
   })
 })
 
-describe('calculateScore', () => {
-  const all = caseData.clues.length
-  it('gives the maximum for a perfect game', () => expect(calculateScore(caseData, true, 0, all)).toBe(MAX_SCORE))
-  it('rewards fewer questions and more clues', () => {
-    expect(calculateScore(caseData, true, 2, 1)).toBeGreaterThan(calculateScore(caseData, true, 6, 1))
-    expect(calculateScore(caseData, true, 2, 2)).toBeGreaterThan(calculateScore(caseData, true, 2, 1))
-  })
-  it('only counts clues when the accusation is wrong', () => {
-    expect(calculateScore(caseData, false, 0, 0)).toBe(0)
-    expect(calculateScore(caseData, false, 5, all)).toBe(400)
+describe('rankGame', () => {
+  const evidence = caseData.clues.filter((c) => c.suspectId === caseData.culpritId).map((c) => c.id)
+  const herring = caseData.clues.find((c) => c.suspectId !== caseData.culpritId)!.id
+  it.each<[string, boolean, string[], number]>([
+    ['every clue against the murderer', true, evidence, 3],
+    ['some clues', true, [evidence[0]], 2],
+    ['only a red herring', true, [herring], 2],
+    ['no clues', true, [], 1],
+    ['the wrong suspect', false, evidence, 0],
+  ])('gives stars for %s', (_name, correct, found, stars) => {
+    expect(rankGame(caseData, correct, found).stars).toBe(stars)
   })
 })
 

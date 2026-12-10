@@ -240,11 +240,13 @@ describe('accusation', () => {
     const user = await accuse(culprit.name)
     expect(screen.getByRole('heading', { name: 'Case solved!' })).toBeInTheDocument()
     expect(screen.getByText(caseData.solution)).toBeInTheDocument()
+    // No clues found: right, but only a lucky guess.
+    expect(screen.getByText(/1 of 3 stars/).closest('p')).toHaveTextContent('1 of 3 stars: Lucky guess')
+    expect(screen.getByText(`0 questions · 0 of ${caseData.clues.length} clues found`)).toBeInTheDocument()
     // Every clue is listed, so the player learns which ones mattered.
-    expect(screen.getAllByText(/You missed it\./)).toHaveLength(caseData.clues.length)
-    expect(screen.getAllByText(/It points to the murderer\./).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/A red herring\./).length).toBeGreaterThan(0)
-    expect(screen.getByText('Score: 600 of 1000')).toBeInTheDocument()
+    expect(screen.getAllByText(/Missed, /)).toHaveLength(caseData.clues.length)
+    expect(screen.getAllByText(/points to the murderer\./).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/a red herring\./).length).toBeGreaterThan(0)
     await user.click(button('Share'))
     expect(await screen.findByText('Copied to the clipboard')).toBeInTheDocument()
     await user.click(button('Play again'))
@@ -254,6 +256,8 @@ describe('accusation', () => {
   it('tells the player when the accusation is wrong', async () => {
     await accuse(innocent.name)
     expect(screen.getByRole('heading', { name: 'Wrong suspect' })).toBeInTheDocument()
+    expect(screen.getByText(`${innocent.name} is innocent. The murderer was ${culprit.name}.`)).toBeInTheDocument()
+    expect(screen.getByText(/0 of 3 stars/).closest('p')).toHaveTextContent('0 of 3 stars: The murderer got away')
   })
 
   it('can accuse without writing a reasoning', async () => {
