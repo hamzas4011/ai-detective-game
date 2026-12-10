@@ -18,9 +18,13 @@
           "backupReply": "In the kitchen, all evening. Some of us have work to do."
         },
         {
-          "question": "Why is wine missing from the cellar?",
-          "backupReply": "Fine! Three bottles are gone, and yes, I took them. But I never touched Arne.",
+          "question": "Has anything gone missing in the hotel?",
+          "backupReply": "Fine! Three bottles of wine are gone from the cellar, and yes, I took them. But I never touched Arne.",
           "clueId": "wine"
+        },
+        {
+          "question": "How did you get along with Arne?",
+          "backupReply": "He complained about my sauces and paid me too little. That is not a reason to kill a man."
         }
       ]
     },
@@ -37,9 +41,13 @@
           "backupReply": "Asleep. I went up to my room at ten, I swear."
         },
         {
-          "question": "Where is your room key?",
-          "backupReply": "My key? To room 12? I... must have dropped it. In the library, they say? How odd.",
+          "question": "Have you lost anything tonight?",
+          "backupReply": "Lost something? Well... my key to room 12. I must have dropped it. In the library, they say? How odd.",
           "clueId": "key"
+        },
+        {
+          "question": "How did you get along with your uncle?",
+          "backupReply": "Uncle Arne? We were close. Very close. Why does everyone keep asking me that?"
         }
       ]
     },
@@ -52,14 +60,18 @@
       "lie": "Says she didn't hear anything, but heard arguing from the library.",
       "suggestions": [
         {
-          "question": "Did you see Jonas that night?",
-          "backupReply": "I should not say this, but the log shows he got coffee at 10:40 PM.",
+          "question": "Who walked past reception after 10 PM?",
+          "backupReply": "I should not say this, but the log shows Jonas got coffee at 10:40 PM. He did not look sleepy.",
           "clueId": "coffee-log"
         },
         {
-          "question": "What are you hiding in your bag?",
-          "backupReply": "Just a job application, to another hotel. Please do not tell anyone.",
+          "question": "Are you happy working here?",
+          "backupReply": "Happy? I... have a job application to another hotel in my bag. Please do not tell anyone.",
           "clueId": "application"
+        },
+        {
+          "question": "Did you hear anything strange tonight?",
+          "backupReply": "No, nothing at all. The storm is very loud. I am sorry I cannot help more."
         }
       ]
     }
