@@ -153,13 +153,13 @@ describe('allowQuestion', () => {
 })
 
 describe('createMemoryStore', () => {
-  it('forgets expired values', async () => {
+  it('counts, and starts again when the count expires', async () => {
     let now = 0
     const store = createMemoryStore(() => now)
-    expect(await store.setIfAbsent('a', '1', 10)).toBe(true)
-    expect(await store.setIfAbsent('a', '2', 10)).toBe(false)
+    expect(await store.increment('a', 10)).toBe(1)
+    expect(await store.increment('a', 10)).toBe(2)
     now = 10_000
-    expect(await store.get('a')).toBeNull()
+    expect(await store.increment('a', 10)).toBe(1)
   })
 })
 

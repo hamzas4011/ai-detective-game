@@ -89,9 +89,8 @@ type PortraitProps = {
 }
 
 /**
- * A noir-style silhouette drawn in code, so every suspect gets one, including
- * those in the daily case that Claude writes. It is decorative: the name is
- * always shown next to it, so screen readers skip it.
+ * A noir-style silhouette drawn in code, so a new suspect needs no image file.
+ * It is decorative: the name is always shown next to it, so screen readers skip it.
  */
 export function Portrait({ seed, index, name, size = 64, className = '' }: PortraitProps) {
   const color = index === undefined ? pick(COLORS, seed, 'color') : COLORS[index % COLORS.length]

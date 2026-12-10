@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -25,36 +25,28 @@ function renderAt(path: string) {
   return userEvent.setup()
 }
 
+/** Opening the case starts the game: there is no start button. */
 async function startGame() {
   const user = renderAt(`/case/${caseData.id}`)
-  await user.click(button('Start the interrogation'))
+  await screen.findByRole('heading', { name: `Questioning ${first.name}` })
   return user
 }
 
 describe('home page', () => {
-  const daily = { ...caseData, id: 'daily-2026-01-31', title: 'The Daily Murder' }
-
-  it('shows the daily case and opens it', async () => {
-    fetchMock.mockImplementation(async () => Response.json(daily))
+  it('goes straight into the interrogation with one click', async () => {
     const user = renderAt('/')
-    await user.click(await screen.findByRole('link', { name: 'Start: The Daily Murder' }))
-    expect(await screen.findByRole('heading', { name: 'The Daily Murder' })).toHaveFocus()
-    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe('/api/daily?date=2026-01-31')
-  })
-
-  it('works without a daily case', async () => {
-    fetchMock.mockImplementation(async () => new Response(null, { status: 503 }))
-    renderAt('/')
-    expect(screen.getByRole('link', { name: `Start: ${caseData.title}` })).toBeInTheDocument()
-    await waitFor(() => expect(screen.queryByText("Today's case")).not.toBeInTheDocument())
+    await user.click(screen.getByRole('link', { name: 'Play' }))
+    // The heading gets focus, so screen readers start with the case, not the input.
+    expect(await screen.findByRole('heading', { level: 1, name: caseData.title })).toHaveFocus()
+    expect(await screen.findByRole('heading', { name: `Questioning ${first.name}` })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'How to play' })).toBeInTheDocument()
   })
 
   it('offers to continue a game', async () => {
     await startGame()
     cleanup()
     renderAt('/')
-    expect(screen.getByRole('link', { name: `Continue: ${caseData.title}` })).toBeInTheDocument()
-    await waitFor(() => expect(screen.queryByText("Today's case")).not.toBeInTheDocument())
+    expect(screen.getByRole('link', { name: 'Continue' })).toBeInTheDocument()
   })
 })
 
@@ -66,12 +58,11 @@ describe('interrogation', () => {
 
   it('asks a question, shows the reply and counts it', async () => {
     const user = await startGame()
-    const input = screen.getByLabelText(`Your question to ${first.name}`)
     // The first suspect is selected, so the player can ask right away.
-    expect(input).toHaveFocus()
+    const input = screen.getByLabelText(`Your question to ${first.name}`)
     await user.type(input, 'Where were you?{Enter}')
     expect(screen.getByText('Where were you?')).toBeInTheDocument()
-    expect(screen.getByText('Questions used: 1 of 30')).toBeInTheDocument()
+    expect(screen.getByText('Questions used: 1 of 12')).toBeInTheDocument()
     expect(await screen.findByText('I was at home.')).toBeInTheDocument()
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
       caseId: caseData.id,
@@ -89,7 +80,7 @@ describe('interrogation', () => {
     await user.type(screen.getByRole('textbox'), 'Where were you?{Enter}')
     await user.click(await screen.findByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('I was at home.')).toBeInTheDocument()
-    expect(screen.getByText('Questions used: 1 of 30')).toBeInTheDocument()
+    expect(screen.getByText('Questions used: 1 of 12')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
   })
 
@@ -105,7 +96,7 @@ describe('interrogation', () => {
     await user.click(button(second.name))
     expect(screen.getByRole('heading', { name: `Questioning ${second.name}` })).toBeInTheDocument()
     expect(await screen.findByText('I was at home.')).toBeInTheDocument()
-    expect(screen.getByText('Questions used: 2 of 30')).toBeInTheDocument()
+    expect(screen.getByText('Questions used: 2 of 12')).toBeInTheDocument()
     expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body)).messages[0].clueId).toBe(clue.id)
   })
 
@@ -138,7 +129,7 @@ describe('interrogation', () => {
     await screen.findByText('I was at home.')
     cleanup()
     renderAt(`/case/${caseData.id}`)
-    expect(screen.getByText('Questions used: 1 of 30')).toBeInTheDocument()
+    expect(screen.getByText('Questions used: 1 of 12')).toBeInTheDocument()
   })
 
   it('keeps a separate conversation for each suspect', async () => {
@@ -146,6 +137,8 @@ describe('interrogation', () => {
     await user.click(button(`Question ${first.name}`))
     await user.type(screen.getByRole('textbox'), 'Only for you{Enter}')
     await user.click(button(`Question ${second.name}`))
+    // Choosing a suspect moves focus to the input, so the player can type at once.
+    expect(screen.getByLabelText(`Your question to ${second.name}`)).toHaveFocus()
     expect(screen.queryByText('Only for you')).not.toBeInTheDocument()
     await user.click(button(`Question ${first.name}`))
     expect(screen.getByText('Only for you')).toBeInTheDocument()
@@ -185,7 +178,7 @@ describe('accusation', () => {
     await user.click(screen.getByRole('link', { name: 'Back to the interrogation' }))
     await user.click(button(`Question ${first.name}`))
     await user.type(screen.getByRole('textbox'), 'One more thing{Enter}')
-    expect(screen.getByText('Questions used: 1 of 30')).toBeInTheDocument()
+    expect(screen.getByText('Questions used: 1 of 12')).toBeInTheDocument()
   })
 
   it('solves the case, shows the solution and can play again', async () => {
@@ -196,7 +189,7 @@ describe('accusation', () => {
     await user.click(button('Share'))
     expect(await screen.findByText('Copied to the clipboard')).toBeInTheDocument()
     await user.click(button('Play again'))
-    expect(button('Start the interrogation')).toBeInTheDocument()
+    expect(await screen.findByText('Questions used: 0 of 12')).toBeInTheDocument()
   })
 
   it('tells the player when the accusation is wrong', async () => {
@@ -210,8 +203,8 @@ describe('accusation', () => {
     expect(screen.queryByRole('heading', { name: 'Your reasoning' })).not.toBeInTheDocument()
   })
 
-  it.each(['accuse', 'result'])('sends /%s to the case when the game has not started', (page) => {
+  it.each(['accuse', 'result'])('sends /%s to the case when the game has not started', async (page) => {
     renderAt(`/case/${caseData.id}/${page}`)
-    expect(button('Start the interrogation')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: `Questioning ${first.name}` })).toBeInTheDocument()
   })
 })

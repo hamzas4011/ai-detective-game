@@ -41,7 +41,7 @@ export function ResultPage() {
       <div className="mt-8 flex flex-wrap items-center gap-6">
         <Button onClick={() => dispatch({ type: 'restart' })}>Play again</Button>
         {correct && <ShareButton questionsUsed={state.questionsUsed} />}
-        <Link to="/" className="text-amber-300 underline">Back to all cases</Link>
+        <Link to="/" className="text-amber-300 underline">Back to the start</Link>
       </div>
     </main>
   )

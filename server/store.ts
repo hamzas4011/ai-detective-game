@@ -1,9 +1,6 @@
 /** A small key-value store. Values expire after the given number of seconds. */
 export interface Store {
-  get(key: string): Promise<string | null>
-  set(key: string, value: string, seconds: number): Promise<void>
-  /** Returns false if the key already exists. */
-  setIfAbsent(key: string, value: string, seconds: number): Promise<boolean>
+  /** Adds one to a counter and returns the new count. */
   increment(key: string, seconds: number): Promise<number>
 }
 
@@ -20,17 +17,6 @@ export function createMemoryStore(now: () => number = Date.now): Store {
     items.set(key, { value, expires: now() + seconds * 1000 })
   }
   return {
-    async get(key) {
-      return read(key)
-    },
-    async set(key, value, seconds) {
-      write(key, value, seconds)
-    },
-    async setIfAbsent(key, value, seconds) {
-      if (read(key) !== null) return false
-      write(key, value, seconds)
-      return true
-    },
     async increment(key, seconds) {
       const count = Number(read(key) ?? 0) + 1
       write(key, String(count), seconds)
@@ -56,17 +42,6 @@ export function createRedisStore(url: string, token: string): Store {
     })
   }
   return {
-    async get(key) {
-      const [value] = await run(['GET', key])
-      return typeof value === 'string' ? value : null
-    },
-    async set(key, value, seconds) {
-      await run(['SET', key, value, 'EX', seconds])
-    },
-    async setIfAbsent(key, value, seconds) {
-      const [result] = await run(['SET', key, value, 'EX', seconds, 'NX'])
-      return result === 'OK'
-    },
     async increment(key, seconds) {
       const [count] = await run(['INCR', key], ['EXPIRE', key, seconds])
       return Number(count)
@@ -78,5 +53,4 @@ export function createRedisStore(url: string, token: string): Store {
 const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL
 const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN
 
-export const hasSharedStore = Boolean(url && token)
 export const store: Store = url && token ? createRedisStore(url, token) : createMemoryStore()

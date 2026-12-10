@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { Button } from '../components/Button'
 import { ChatInput } from '../components/ChatInput'
@@ -20,18 +20,20 @@ const DEFAULT_QUESTIONS = ['Where were you when it happened?', 'What are you hid
 export function CasePage() {
   const { caseData, state, dispatch, ask } = useGame()
   const [clueToShow, setClueToShow] = useState<Clue | null>(null)
+  const [choseSuspect, setChoseSuspect] = useState(false)
   const started = state.phase !== 'start'
   const suspect = caseData.suspects.find((s) => s.id === state.selectedSuspectId)
   const failed = state.failed?.suspectId === suspect?.id ? state.failed : null
   const outOfQuestions = state.questionsUsed >= MAX_QUESTIONS
 
-  // A transition, so that the change of phase is animated.
-  function start() {
-    startTransition(() => {
-      dispatch({ type: 'start', gameId: crypto.randomUUID() })
-      dispatch({ type: 'selectSuspect', suspectId: caseData.suspects[0].id })
-    })
-  }
+  const firstSuspectId = caseData.suspects[0].id
+
+  // No start button: opening the case starts the game, so the player can ask at once.
+  useEffect(() => {
+    if (state.phase !== 'start') return
+    dispatch({ type: 'start', gameId: crypto.randomUUID() })
+    dispatch({ type: 'selectSuspect', suspectId: firstSuspectId })
+  }, [state.phase, dispatch, firstSuspectId])
 
   // Coming back from the accusation page continues the interrogation.
   useEffect(() => dispatch({ type: 'resumeInterrogation' }), [dispatch])
@@ -44,7 +46,7 @@ export function CasePage() {
       <p className="mt-2 text-stone-400">{caseData.place} – {caseData.time}</p>
       <p className="mt-4 max-w-2xl">{caseData.description}</p>
 
-      {!started && (
+      {state.questionsUsed === 0 && (
         <>
           <h2 className="mt-6 text-lg font-bold">How to play</h2>
           <ol className="mt-2 list-decimal space-y-1 pl-6 text-stone-300">
@@ -52,7 +54,6 @@ export function CasePage() {
             <li>Find the lie. Clues you uncover go into your notebook.</li>
             <li>Accuse the murderer. Three or four questions are often enough.</li>
           </ol>
-          <Button className="mt-6" onClick={start}>Start the interrogation</Button>
         </>
       )}
       {started && (
@@ -70,7 +71,14 @@ export function CasePage() {
               suspect={s}
               index={i}
               selected={s.id === suspect?.id}
-              onSelect={started ? () => dispatch({ type: 'selectSuspect', suspectId: s.id }) : undefined}
+              onSelect={
+                started
+                  ? () => {
+                      setChoseSuspect(true)
+                      dispatch({ type: 'selectSuspect', suspectId: s.id })
+                    }
+                  : undefined
+              }
             />
           </li>
         ))}
@@ -118,7 +126,12 @@ export function CasePage() {
                 />
               )}
               {!outOfQuestions && (
-                <ChatInput suspectName={suspect.name} canSend={canAsk(state)} onSend={(text) => ask(text, suspect.id)} />
+                <ChatInput
+                  suspectName={suspect.name}
+                  autoFocus={choseSuspect}
+                  canSend={canAsk(state)}
+                  onSend={(text) => ask(text, suspect.id)}
+                />
               )}
             </div>
           ) : (

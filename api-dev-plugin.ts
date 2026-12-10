@@ -4,7 +4,7 @@ import { pipeline } from 'node:stream/promises'
 import type { ReadableStream } from 'node:stream/web'
 import { loadEnv, type Plugin } from 'vite'
 
-const ROUTES = ['/api/interrogate', '/api/daily']
+const ROUTES = ['/api/interrogate']
 
 /** Runs the Vercel functions inside `npm run dev`, so local play works without the Vercel CLI. */
 export function apiDevPlugin(): Plugin {

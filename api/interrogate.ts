@@ -17,7 +17,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!input) return errorResponse(400, 'Invalid request')
 
   try {
-    const caseData = await findCase(input.caseId)
+    const caseData = findCase(input.caseId)
     const suspect = caseData?.suspects.find((s) => s.id === input.suspectId)
     if (!caseData || !suspect) return errorResponse(404, 'Unknown case or suspect')
     if (!(await allowQuestion(store, request, input.gameId))) return errorResponse(429, 'Question limit reached')

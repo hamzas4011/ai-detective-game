@@ -1,19 +1,20 @@
 # AI Detective Game
 
-A murder mystery in the browser. Question suspects played by Claude, find the lie, and accuse the murderer. A game takes 5–10 minutes, with no login.
+A murder mystery in the browser. Question suspects played by Claude, find the lie, and accuse the murderer. A game takes about two minutes, with no login.
 
 ![A game: choosing a case, questioning a suspect, finding a clue and solving the murder](docs/demo.gif)
 
 *Recorded with scripted replies in place of the AI.*
 
-**Try it in two minutes:** press *Play now*, click the suggested questions, then make your accusation. No login needed.
+**Try it:** press *Play*, click the suggested questions, then make your accusation.
 
 ## Features
 
-- Three hand-written cases, plus a daily case written by AI and shared by everyone
+- One hand-written case: a murder at a snowed-in mountain hotel
 - Suspects who answer live, lie, and let clues slip when pressed
 - A notebook of clues you can confront the suspects with
-- Saved progress, a score, and a share button
+- Twelve questions, saved progress, a score and a share button
+- Pre-written answers if the AI is unavailable, so the game can always be finished
 - Full keyboard use, screen reader support and reduced motion
 
 ## How it works
@@ -25,8 +26,8 @@ A murder mystery in the browser. Question suspects played by Claude, find the li
 | Game rules (a reducer and pure functions) | `src/game/` |
 | Pages and components | `src/pages/`, `src/components/` |
 | Vercel functions | `api/` |
-| Prompt, tools, limits and daily case | `server/` |
-| Cases, one JSON file each | `src/data/cases/` |
+| Prompt, tools and limits | `server/` |
+| The case, as a JSON file | `src/data/cases/` |
 
 When you ask a question, `/api/interrogate` streams the answer back as it is written. Claude can call two tools: `register_clue` and `get_alibi`. The code runs them, and rejects any clue the suspect could not know.
 
@@ -55,5 +56,5 @@ To add a case, put a JSON file in `src/data/cases/`. It is validated when the ga
 
 1. Import the repository in [Vercel](https://vercel.com/new).
 2. Add `ANTHROPIC_API_KEY` as an environment variable.
-3. Add Upstash Redis from the Vercel Marketplace. The daily case needs it, and without it the usage limits are not shared between servers.
+3. Add Upstash Redis from the Vercel Marketplace. Without it the usage limits are not shared between servers.
 4. Set a spending limit in the [Claude Console](https://platform.claude.com).

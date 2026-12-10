@@ -1,5 +1,5 @@
 /** Shared by the browser and the server. */
-export const MAX_QUESTIONS = 30
+export const MAX_QUESTIONS = 12
 export const MAX_QUESTION_LENGTH = 300
 export const MAX_REPLY_LENGTH = 2000
 /** A whole conversation: every question and its reply. */
