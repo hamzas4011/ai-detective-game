@@ -52,7 +52,7 @@ export function CasePage() {
           <ol className="mt-2 list-decimal space-y-1 pl-6 text-stone-300">
             <li>Question the suspects. Click a suggested question, or write your own.</li>
             <li>Find the lie. Clues you uncover go into your notebook.</li>
-            <li>Accuse the murderer. Three or four questions are often enough.</li>
+            <li>Accuse the murderer. You have {MAX_QUESTIONS} questions, but two or three are often enough.</li>
           </ol>
         </>
       )}

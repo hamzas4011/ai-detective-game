@@ -53,7 +53,7 @@ describe('interrogation', () => {
     const input = screen.getByLabelText(`Your question to ${first.name}`)
     await user.type(input, 'Where were you?{Enter}')
     expect(screen.getByText('Where were you?')).toBeInTheDocument()
-    expect(screen.getByText('Questions used: 1 of 12')).toBeInTheDocument()
+    expect(screen.getByText('Questions used: 1 of 5')).toBeInTheDocument()
     expect(await screen.findByText('I was at home.')).toBeInTheDocument()
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
       caseId: caseData.id,
@@ -71,7 +71,7 @@ describe('interrogation', () => {
     await user.type(screen.getByRole('textbox'), 'Where were you?{Enter}')
     await user.click(await screen.findByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('I was at home.')).toBeInTheDocument()
-    expect(screen.getByText('Questions used: 1 of 12')).toBeInTheDocument()
+    expect(screen.getByText('Questions used: 1 of 5')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
   })
 
@@ -87,7 +87,7 @@ describe('interrogation', () => {
     await user.click(button(second.name))
     expect(screen.getByRole('heading', { name: `Questioning ${second.name}` })).toBeInTheDocument()
     expect(await screen.findByText('I was at home.')).toBeInTheDocument()
-    expect(screen.getByText('Questions used: 2 of 12')).toBeInTheDocument()
+    expect(screen.getByText('Questions used: 2 of 5')).toBeInTheDocument()
     expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body)).messages[0].clueId).toBe(clue.id)
   })
 
@@ -120,7 +120,7 @@ describe('interrogation', () => {
     await screen.findByText('I was at home.')
     cleanup()
     renderAt(`/case/${caseData.id}`)
-    expect(screen.getByText('Questions used: 1 of 12')).toBeInTheDocument()
+    expect(screen.getByText('Questions used: 1 of 5')).toBeInTheDocument()
   })
 
   it('keeps a separate conversation for each suspect', async () => {
@@ -169,7 +169,7 @@ describe('accusation', () => {
     await user.click(screen.getByRole('link', { name: 'Back to the interrogation' }))
     await user.click(button(`Question ${first.name}`))
     await user.type(screen.getByRole('textbox'), 'One more thing{Enter}')
-    expect(screen.getByText('Questions used: 1 of 12')).toBeInTheDocument()
+    expect(screen.getByText('Questions used: 1 of 5')).toBeInTheDocument()
   })
 
   it('solves the case, shows the solution and can play again', async () => {
@@ -180,7 +180,7 @@ describe('accusation', () => {
     await user.click(button('Share'))
     expect(await screen.findByText('Copied to the clipboard')).toBeInTheDocument()
     await user.click(button('Play again'))
-    expect(await screen.findByText('Questions used: 0 of 12')).toBeInTheDocument()
+    expect(await screen.findByText('Questions used: 0 of 5')).toBeInTheDocument()
   })
 
   it('tells the player when the accusation is wrong', async () => {
