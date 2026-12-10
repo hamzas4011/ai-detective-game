@@ -51,7 +51,7 @@ export function CasePage() {
           <h2 className="mt-6 text-lg font-bold">How to play</h2>
           <ol className="mt-2 list-decimal space-y-1 pl-6 text-stone-300">
             <li>Question the suspects. Click a suggested question, or write your own.</li>
-            <li>Find the lie. Clues you uncover go into your notebook.</li>
+            <li>Find the lie. When a suspect lets a clue slip, it goes into your notebook. Not every clue points to the murderer.</li>
             <li>Accuse the murderer. You have {MAX_QUESTIONS} questions, but two or three are often enough.</li>
           </ol>
         </>
@@ -97,6 +97,7 @@ export function CasePage() {
                 portraitSeed={suspect.id + suspect.name}
                 portraitIndex={caseData.suspects.indexOf(suspect)}
                 pendingText={state.pending?.suspectId === suspect.id ? state.pending.text : null}
+                clues={caseData.clues}
               />
               <div role="alert">
                 {failed && (
@@ -153,7 +154,7 @@ export function CasePage() {
       )}
 
       {clueToShow && (
-        <Modal title="Show this clue to…" onClose={() => setClueToShow(null)}>
+        <Modal title="Who do you confront with this clue?" onClose={() => setClueToShow(null)}>
           <p>{clueToShow.text}</p>
           <p className="mt-2 text-sm text-stone-400">This uses one question.</p>
           <ul className="mt-4 space-y-2">

@@ -3,7 +3,7 @@ import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { PageHeading } from '../components/PageHeading'
 import { ShareButton } from '../components/ShareButton'
-import { calculateScore, checkAccusation, MAX_SCORE } from '../game/logic'
+import { calculateScore, checkAccusation, MAX_SCORE, pointsToCulprit } from '../game/logic'
 import { useGame } from '../game/useGame'
 
 export function ResultPage() {
@@ -30,6 +30,24 @@ export function ResultPage() {
 
       <h2 className="mt-8 mb-3 text-2xl font-bold">What really happened</h2>
       <Card><p>{caseData.solution}</p></Card>
+
+      <h2 className="mt-8 mb-3 text-2xl font-bold">The clues</h2>
+      <ul className="space-y-2">
+        {caseData.clues.map((clue) => {
+          const found = state.clues.includes(clue.id)
+          return (
+            <li key={clue.id}>
+              <Card>
+                <p>{clue.text}</p>
+                <p className="mt-1 text-sm text-stone-400">
+                  {found ? 'You found it.' : 'You missed it.'}{' '}
+                  {pointsToCulprit(caseData, clue) ? 'It points to the murderer.' : 'A red herring.'}
+                </p>
+              </Card>
+            </li>
+          )
+        })}
+      </ul>
 
       {accusation.reasoning && (
         <>

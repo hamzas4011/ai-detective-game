@@ -46,6 +46,8 @@ export interface ChatMessage {
   clueId?: string
   /** Set when the AI was unavailable and the reply comes from the case file. */
   backup?: boolean
+  /** Set on a reply that revealed a clue the player did not have yet. */
+  newClueId?: string
 }
 
 /** What /api/interrogate streams to the browser, as one JSON object per line. */

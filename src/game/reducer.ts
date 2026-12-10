@@ -17,7 +17,7 @@ export interface GameState {
   chats: Record<string, ChatMessage[]>
   questionsUsed: number
   /** The question we are waiting for an answer to. `text` is the part of the answer received so far. */
-  pending: { requestId: string; suspectId: string; text: string } | null
+  pending: { requestId: string; suspectId: string; text: string; newClueId?: string } | null
   /** The last question, if it could not be answered. The player can try it again. */
   failed: { suspectId: string; text: string; clueId?: string; reason: FailReason } | null
   /** Ids of the clues in the notebook. */
@@ -94,13 +94,14 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'findClue':
       if (state.pending?.requestId !== action.requestId || state.clues.includes(action.clueId)) return state
-      return { ...state, clues: [...state.clues, action.clueId] }
+      return { ...state, clues: [...state.clues, action.clueId], pending: { ...state.pending, newClueId: action.clueId } }
 
     case 'reply': {
       // A late reply from a finished or restarted game has another id and is dropped.
       if (state.pending?.requestId !== action.requestId) return state
       const reply: ChatMessage = { role: 'suspect', text: action.text }
       if (action.backup) reply.backup = true
+      if (state.pending.newClueId) reply.newClueId = state.pending.newClueId
       return {
         ...state,
         chats: addMessage(state, state.pending.suspectId, reply),

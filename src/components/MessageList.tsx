@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { ChatMessage } from '../types'
+import type { ChatMessage, Clue } from '../types'
 import { Portrait } from './Portrait'
 
 type MessageListProps = {
@@ -10,9 +10,11 @@ type MessageListProps = {
   portraitIndex: number
   /** The reply so far, or null when we are not waiting for one. */
   pendingText: string | null
+  /** Lets a reply say which clue it revealed. */
+  clues: Clue[]
 }
 
-export function MessageList({ messages, suspectName, portraitSeed, portraitIndex, pendingText }: MessageListProps) {
+export function MessageList({ messages, suspectName, portraitSeed, portraitIndex, pendingText, clues }: MessageListProps) {
   const listRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -45,6 +47,12 @@ export function MessageList({ messages, suspectName, portraitSeed, portraitIndex
           </p>
           <p className="wrap-anywhere">{message.text}</p>
           {message.backup && <p className="mt-1 text-sm text-stone-400">The AI is busy, so this answer is pre-written.</p>}
+          {message.newClueId && (
+            // Shown where the player is looking: the notebook is further down the page.
+            <p className="mt-2 border-t border-stone-600 pt-2 text-sm text-amber-200">
+              🔎 New clue in your notebook: {clues.find((c) => c.id === message.newClueId)?.text}
+            </p>
+          )}
           </div>
         </div>
       ))}

@@ -82,6 +82,13 @@ describe('questions', () => {
     expect(run([ask, find, find], interrogating).clues).toEqual(['key'])
     expect(run([find], interrogating).clues).toEqual([])
   })
+  it('marks the reply that revealed a new clue', () => {
+    const find: GameAction = { type: 'findClue', requestId: '1', clueId: 'key' }
+    const reply: GameAction = { type: 'reply', requestId: '1', text: 'Oh.' }
+    expect(run([ask, find, reply], interrogating).chats.a.at(-1)?.newClueId).toBe('key')
+    const again = run([{ ...ask, requestId: '2' }, { ...find, requestId: '2' }, { ...reply, requestId: '2' }], run([ask, find, reply], interrogating))
+    expect(again.chats.a.at(-1)?.newClueId).toBeUndefined()
+  })
   it('takes a failed question back and remembers it', () => {
     const state = run([ask, { type: 'askFailed', requestId: '1', reason: 'error' }], interrogating)
     expect(state.chats.a).toEqual([])

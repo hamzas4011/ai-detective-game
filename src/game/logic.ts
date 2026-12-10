@@ -1,4 +1,4 @@
-import type { Case } from '../types'
+import type { Case, Clue } from '../types'
 import { MAX_QUESTIONS } from './chatLimits'
 import type { Accusation } from './reducer'
 
@@ -7,6 +7,11 @@ export const MAX_REASONING = 500
 /** The code owns the truth: the AI never decides who is guilty. */
 export function checkAccusation(caseData: Case, suspectId: string): boolean {
   return caseData.culpritId === suspectId
+}
+
+/** A clue belongs to the suspect it is about, so the murderer's clues are the ones that matter. */
+export function pointsToCulprit(caseData: Case, clue: Clue): boolean {
+  return clue.suspectId === caseData.culpritId
 }
 
 const SOLVED_POINTS = 300

@@ -83,7 +83,9 @@ describe('interrogation', () => {
     await user.type(screen.getByRole('textbox'), 'What happened?{Enter}')
     expect(await screen.findByText('Oh no.')).toBeInTheDocument()
     expect(screen.getByText(`Clues found: 1 of ${caseData.clues.length}`)).toBeInTheDocument()
-    await user.click(button(`Show clue: ${clue.text}`))
+    // The chat says so too, as the notebook is further down the page.
+    expect(screen.getByRole('log')).toHaveTextContent(`New clue in your notebook: ${clue.text}`)
+    await user.click(button(`Confront a suspect with: ${clue.text}`))
     await user.click(button(second.name))
     expect(screen.getByRole('heading', { name: `Questioning ${second.name}` })).toBeInTheDocument()
     expect(await screen.findByText('I was at home.')).toBeInTheDocument()
@@ -176,6 +178,10 @@ describe('accusation', () => {
     const user = await accuse(culprit.name)
     expect(screen.getByRole('heading', { name: 'Case solved!' })).toBeInTheDocument()
     expect(screen.getByText(caseData.solution)).toBeInTheDocument()
+    // Every clue is listed, so the player learns which ones mattered.
+    expect(screen.getAllByText(/You missed it\./)).toHaveLength(caseData.clues.length)
+    expect(screen.getAllByText(/It points to the murderer\./).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/A red herring\./).length).toBeGreaterThan(0)
     expect(screen.getByText('Score: 600 of 1000')).toBeInTheDocument()
     await user.click(button('Share'))
     expect(await screen.findByText('Copied to the clipboard')).toBeInTheDocument()

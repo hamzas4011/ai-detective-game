@@ -10,11 +10,11 @@ export function ClueItem({ clue, canShow, onShow }: ClueItemProps) {
       <p className="grow">{clue.text}</p>
       <Button
         className="mt-4 self-start"
-        aria-label={`Show clue: ${clue.text}`}
+        aria-label={`Confront a suspect with: ${clue.text}`}
         aria-disabled={!canShow}
         onClick={() => canShow && onShow()}
       >
-        Show clue
+        Confront a suspect
       </Button>
     </Card>
   )
