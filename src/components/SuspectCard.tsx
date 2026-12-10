@@ -17,7 +17,11 @@ export function SuspectCard({ suspect, index, selected = false, onSelect }: Susp
     <Card className={`flex h-full flex-col ${selected ? 'ring-2 ring-amber-400' : ''}`}>
       <div className="flex items-center gap-4">
         <Portrait seed={suspect.id + suspect.name} index={index} name={suspect.name} size={64} />
-        <h3 className="text-lg font-bold">{suspect.name}</h3>
+        <div>
+          <h3 className="text-lg font-bold">{suspect.name}</h3>
+          {/* The ring alone is easy to miss, and is not seen by screen readers. */}
+          {selected && <p className="text-sm font-semibold text-amber-300">Questioning now</p>}
+        </div>
       </div>
       <p className="mt-3 grow text-stone-300">{suspect.personality}</p>
       {onSelect && (

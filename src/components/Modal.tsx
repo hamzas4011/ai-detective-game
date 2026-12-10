@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { Button } from './Button'
+import { secondaryButtonStyles } from './buttonStyles'
 
 type ModalProps = { title: string; onClose: () => void; children: ReactNode }
 
@@ -25,7 +25,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
     >
       <h2 id={titleId} className="mb-4 text-2xl font-bold">{title}</h2>
       {children}
-      <Button className="mt-6" onClick={onClose}>Cancel</Button>
+      <button type="button" className={`${secondaryButtonStyles} mt-6`} onClick={onClose}>Cancel</button>
     </dialog>
   )
 }

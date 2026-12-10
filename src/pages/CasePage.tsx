@@ -61,15 +61,14 @@ export function CasePage() {
         <div className="mt-6 flex flex-wrap items-center gap-6">
           <QuestionCounter used={state.questionsUsed} />
           <Link to={`/case/${caseData.id}/accuse`} className={buttonStyles}>Make an accusation</Link>
-          {state.questionsUsed > 0 && (
-            <button
-              type="button"
-              onClick={() => setConfirmRestart(true)}
-              className="cursor-pointer text-stone-300 underline underline-offset-4 hover:text-amber-200"
-            >
-              Start over
-            </button>
-          )}
+          {/* Always shown, so focus can return here when the dialog closes. */}
+          <button
+            type="button"
+            onClick={() => setConfirmRestart(true)}
+            className="cursor-pointer text-stone-300 underline underline-offset-4 hover:text-amber-200"
+          >
+            Start over
+          </button>
         </div>
       )}
 
@@ -151,6 +150,10 @@ export function CasePage() {
           <p role="status" className="mt-4 font-semibold">
             {outOfQuestions && 'You have no questions left. It is time to make an accusation.'}
           </p>
+          {/* Right where the player is looking, not only at the top of the page. */}
+          {outOfQuestions && (
+            <Link to={`/case/${caseData.id}/accuse`} className={`${buttonStyles} mt-4`}>Make an accusation</Link>
+          )}
         </section>
       )}
 
@@ -171,7 +174,10 @@ export function CasePage() {
             onClick={() => {
               setConfirmRestart(false)
               setChoseSuspect(false)
+              // Started again in the same update, so the page never blinks and focus can return to the button.
               dispatch({ type: 'restart' })
+              dispatch({ type: 'start', gameId: crypto.randomUUID() })
+              dispatch({ type: 'selectSuspect', suspectId: firstSuspectId })
             }}
           >
             Start over

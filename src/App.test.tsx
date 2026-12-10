@@ -1,8 +1,9 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import { MAX_QUESTIONS } from './game/chatLimits'
 import { cases } from './game/loadCases'
 import type { InterrogationEvent } from './types'
 
@@ -137,6 +138,29 @@ describe('interrogation', () => {
     expect(screen.getByText(`Clues found: 0 of ${caseData.clues.length}`)).toBeInTheDocument()
     expect(screen.queryByText('Oh no.')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: `Questioning ${first.name}` })).toBeInTheDocument()
+    // Keyboard users are not sent back to the top of the page.
+    expect(button('Start over')).toHaveFocus()
+  })
+
+  it('offers the accusation where the player is looking when the questions run out', async () => {
+    const user = await startGame()
+    for (let i = 1; i <= MAX_QUESTIONS; i++) {
+      await user.type(screen.getByRole('textbox'), `Question ${i}{Enter}`)
+      await screen.findByText(`Questions used: ${i} of ${MAX_QUESTIONS}`)
+      await waitFor(() => expect(screen.queryByText(/is thinking/)).not.toBeInTheDocument())
+    }
+    expect(screen.getByText(/no questions left/)).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: 'Make an accusation' })).toHaveLength(2)
+  })
+
+  it('shows which suspect is being questioned', async () => {
+    const user = await startGame()
+    const card = (name: string) => button(`Question ${name}`).closest('div')!
+    expect(within(card(first.name)).getByText('Questioning now')).toBeInTheDocument()
+    await user.click(button(`Question ${second.name}`))
+    expect(within(card(second.name)).getByText('Questioning now')).toBeInTheDocument()
+    expect(screen.getAllByText('Questioning now')).toHaveLength(1)
   })
 
   it('keeps a separate conversation for each suspect', async () => {
