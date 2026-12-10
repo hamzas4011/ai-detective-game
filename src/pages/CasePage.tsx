@@ -56,10 +56,11 @@ export function CasePage() {
 
       <h2 className="mt-8 text-2xl font-bold">Suspects</h2>
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {caseData.suspects.map((s) => (
+        {caseData.suspects.map((s, i) => (
           <li key={s.id}>
             <SuspectCard
               suspect={s}
+              index={i}
               selected={s.id === suspect?.id}
               onSelect={started ? () => dispatch({ type: 'selectSuspect', suspectId: s.id }) : undefined}
             />
@@ -77,6 +78,8 @@ export function CasePage() {
               <MessageList
                 messages={state.chats[suspect.id] ?? []}
                 suspectName={suspect.name}
+                portraitSeed={suspect.id + suspect.name}
+                portraitIndex={caseData.suspects.indexOf(suspect)}
                 pendingText={state.pending?.suspectId === suspect.id ? state.pending.text : null}
               />
               <div role="alert">
