@@ -3,7 +3,7 @@ import type { Case, ChatMessage, InterrogationEvent, Suspect } from '../src/type
 import { MODEL } from './client.js'
 import { buildHistory } from './history.js'
 import { buildSystemPrompt } from './prompt.js'
-import { runTool, tools } from './tools.js'
+import { clueForSuggestion, runTool, tools } from './tools.js'
 
 const MAX_TURNS = 3
 export const REFUSAL_REPLY = 'I am not going to answer that.'
@@ -16,6 +16,19 @@ export async function* interrogate(
   chat: ChatMessage[],
 ): AsyncGenerator<InterrogationEvent> {
   const messages = buildHistory(caseData, chat)
+  const forced = clueForSuggestion(caseData, suspect, chat.at(-1))
+  const system: Anthropic.TextBlockParam[] = [
+    // Identical for every question to this suspect, so it is cached and costs less.
+    { type: 'text', text: buildSystemPrompt(caseData, suspect), cache_control: { type: 'ephemeral' } },
+  ]
+  // A separate block after the cached one, so the cache still works. Never part of what the player wrote.
+  if (forced) {
+    system.push({
+      type: 'text',
+      text: `In this answer, let this fact slip, reluctantly and in your own words: ${forced.text} It is already written down, so do not call register_clue for it.`,
+    })
+  }
+  const found = new Set<string>()
   let spoken = ''
 
   // Normally one turn. A tool call needs another one, where Claude sees the result.
@@ -25,8 +38,7 @@ export async function* interrogate(
       max_tokens: 300,
       // Thinking counts towards max_tokens and could use it all up before the answer.
       thinking: { type: 'disabled' },
-      // Identical for every question to this suspect, so it is cached and costs less.
-      system: [{ type: 'text', text: buildSystemPrompt(caseData, suspect), cache_control: { type: 'ephemeral' } }],
+      system,
       tools,
       tool_choice: { type: turn === MAX_TURNS ? 'none' : 'auto' },
       messages,
@@ -54,7 +66,10 @@ export async function* interrogate(
       if (block.type !== 'tool_use') continue
       const { result, clueId } = runTool(block, caseData, suspect)
       results.push(result)
-      if (clueId) yield { type: 'clue', clueId }
+      if (clueId && !found.has(clueId)) {
+        found.add(clueId)
+        yield { type: 'clue', clueId }
+      }
       if (block.name === 'get_alibi') needsResult = true
     }
     // The suspect has already answered and only wrote down a clue: no need to pay for another turn.
@@ -63,5 +78,7 @@ export async function* interrogate(
   }
 
   if (spoken.trim() === '') throw new Error('Claude gave no answer')
+  // Only after a real answer: if Claude fails, the browser's backup reply reveals the clue instead.
+  if (forced && !found.has(forced.id)) yield { type: 'clue', clueId: forced.id }
   yield { type: 'done' }
 }

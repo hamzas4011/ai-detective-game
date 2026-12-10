@@ -135,7 +135,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         ? { ...state, phase: 'end', accusation: action.accusation, pending: null }
         : state
 
+    // Also mid-game, so a player who is stuck can start over.
     case 'restart':
-      return state.phase === 'end' ? initialState : state
+      return state.phase === 'start' ? state : initialState
   }
 }

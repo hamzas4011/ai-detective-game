@@ -21,6 +21,7 @@ export function CasePage() {
   const { caseData, state, dispatch, ask } = useGame()
   const [clueToShow, setClueToShow] = useState<Clue | null>(null)
   const [choseSuspect, setChoseSuspect] = useState(false)
+  const [confirmRestart, setConfirmRestart] = useState(false)
   const started = state.phase !== 'start'
   const suspect = caseData.suspects.find((s) => s.id === state.selectedSuspectId)
   const failed = state.failed?.suspectId === suspect?.id ? state.failed : null
@@ -60,6 +61,15 @@ export function CasePage() {
         <div className="mt-6 flex flex-wrap items-center gap-6">
           <QuestionCounter used={state.questionsUsed} />
           <Link to={`/case/${caseData.id}/accuse`} className={buttonStyles}>Make an accusation</Link>
+          {state.questionsUsed > 0 && (
+            <button
+              type="button"
+              onClick={() => setConfirmRestart(true)}
+              className="cursor-pointer text-stone-300 underline underline-offset-4 hover:text-amber-200"
+            >
+              Start over
+            </button>
+          )}
         </div>
       )}
 
@@ -151,6 +161,22 @@ export function CasePage() {
           canShow={state.pending === null && !outOfQuestions}
           onShow={setClueToShow}
         />
+      )}
+
+      {confirmRestart && (
+        <Modal title="Start over?" onClose={() => setConfirmRestart(false)}>
+          <p>Your questions, answers and clues will be cleared, and you get {MAX_QUESTIONS} new questions.</p>
+          <Button
+            className="mt-4 w-full"
+            onClick={() => {
+              setConfirmRestart(false)
+              setChoseSuspect(false)
+              dispatch({ type: 'restart' })
+            }}
+          >
+            Start over
+          </Button>
+        </Modal>
       )}
 
       {clueToShow && (

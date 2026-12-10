@@ -94,6 +94,34 @@ describe('POST /api/interrogate', () => {
     expect(stream.mock.calls[1][0].messages.at(-1).content[0].is_error).toBe(true)
   })
 
+  describe('a suggested question with a clue', () => {
+    const kari = caseData.suspects.find((s) => s.id === 'kari')!
+    const suggestion = kari.suggestions!.find((s) => s.clueId === 'wine')!
+    const clicked = { ...valid, messages: [{ role: 'player', text: suggestion.question }] }
+    const wine = caseData.clues.find((c) => c.id === 'wine')!.text
+
+    it('always reveals the clue, after the answer', async () => {
+      turn(['Fine, I took it.'])
+      expect(await events(clicked)).toEqual([
+        { type: 'text', text: 'Fine, I took it.' },
+        { type: 'clue', clueId: 'wine' },
+        { type: 'done' },
+      ])
+      expect(JSON.stringify(stream.mock.calls[0][0].system[1])).toContain(wine)
+    })
+
+    it('reveals it only once, even if Claude registers it too', async () => {
+      turn(['Fine, I took it.'], { name: 'register_clue', input: { clue_id: 'wine' } })
+      expect((await events(clicked)).filter((e) => e.type === 'clue')).toEqual([{ type: 'clue', clueId: 'wine' }])
+    })
+
+    it('is not forced for a question the player wrote', async () => {
+      turn(['In the kitchen.'])
+      expect(await events()).toEqual([{ type: 'text', text: 'In the kitchen.' }, { type: 'done' }])
+      expect(stream.mock.calls[0][0].system).toHaveLength(1)
+    })
+  })
+
   it('looks up an alibi', async () => {
     turn([], { name: 'get_alibi', input: { suspect_id: 'mia' } })
     turn(['She was at the desk.'])

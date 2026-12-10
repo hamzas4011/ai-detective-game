@@ -1,9 +1,19 @@
 import type Anthropic from '@anthropic-ai/sdk'
-import type { Case, Clue, Suspect } from '../src/types.js'
+import type { Case, ChatMessage, Clue, Suspect } from '../src/types.js'
 
 /** The clues a suspect can reveal. */
 export function cluesKnownBy(caseData: Case, suspect: Suspect): Clue[] {
   return caseData.clues.filter((c) => c.suspectId === suspect.id || c.knownBy?.includes(suspect.id))
+}
+
+/**
+ * A suggested question that comes with a clue always reveals it, so clicking one is never wasted.
+ * The suggestions are public, so the player learns nothing they could not click anyway.
+ */
+export function clueForSuggestion(caseData: Case, suspect: Suspect, question: ChatMessage | undefined): Clue | undefined {
+  if (question?.role !== 'player' || question.clueId) return undefined
+  const clueId = suspect.suggestions?.find((s) => s.question === question.text)?.clueId
+  return cluesKnownBy(caseData, suspect).find((c) => c.id === clueId)
 }
 
 export const tools: Anthropic.Tool[] = [

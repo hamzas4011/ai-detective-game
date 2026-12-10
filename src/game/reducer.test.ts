@@ -20,8 +20,12 @@ describe('phases', () => {
   it('can return to the interrogation', () => {
     expect(run([{ type: 'resumeInterrogation' }], accusing)).toEqual(interrogating)
   })
-  it('restarts with a clean state', () => {
-    expect(run([{ type: 'restart' }], ended)).toEqual(initialState)
+  it.each([
+    ['the end', ended],
+    ['mid-game', run([ask], interrogating)],
+    ['the accusation', accusing],
+  ])('restarts with a clean state from %s', (_name, from) => {
+    expect(run([{ type: 'restart' }], from)).toEqual(initialState)
   })
 
   const invalid: [string, GameState, GameAction][] = [
@@ -34,7 +38,7 @@ describe('phases', () => {
     ['accuse during interrogation', interrogating, accuse],
     ['resume after the end', ended, { type: 'resumeInterrogation' }],
     ['accuse twice', ended, accuse],
-    ['restart mid-game', interrogating, { type: 'restart' }],
+    ['restart before start', initialState, { type: 'restart' }],
   ]
   it.each(invalid)('ignores: %s', (_name, state, action) => {
     expect(gameReducer(state, action)).toBe(state)

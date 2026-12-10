@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -123,6 +123,20 @@ describe('interrogation', () => {
     cleanup()
     renderAt(`/case/${caseData.id}`)
     expect(screen.getByText('Questions used: 1 of 5')).toBeInTheDocument()
+  })
+
+  it('starts over mid-game, after asking if the player is sure', async () => {
+    const [clue] = caseData.clues
+    fetchMock.mockImplementationOnce(async () => reply('Oh no.', { type: 'clue', clueId: clue.id }))
+    const user = await startGame()
+    await user.type(screen.getByRole('textbox'), 'What happened?{Enter}')
+    await screen.findByText('Oh no.')
+    await user.click(button('Start over'))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Start over' }))
+    expect(await screen.findByText('Questions used: 0 of 5')).toBeInTheDocument()
+    expect(screen.getByText(`Clues found: 0 of ${caseData.clues.length}`)).toBeInTheDocument()
+    expect(screen.queryByText('Oh no.')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: `Questioning ${first.name}` })).toBeInTheDocument()
   })
 
   it('keeps a separate conversation for each suspect', async () => {
