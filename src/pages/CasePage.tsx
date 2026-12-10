@@ -45,7 +45,15 @@ export function CasePage() {
       <p className="mt-4 max-w-2xl">{caseData.description}</p>
 
       {!started && (
-        <Button className="mt-6" onClick={start}>Start the interrogation</Button>
+        <>
+          <h2 className="mt-6 text-lg font-bold">How to play</h2>
+          <ol className="mt-2 list-decimal space-y-1 pl-6 text-stone-300">
+            <li>Question the suspects. Click a suggested question, or write your own.</li>
+            <li>Find the lie. Clues you uncover go into your notebook.</li>
+            <li>Accuse the murderer. Three or four questions are often enough.</li>
+          </ol>
+          <Button className="mt-6" onClick={start}>Start the interrogation</Button>
+        </>
       )}
       {started && (
         <div className="mt-6 flex flex-wrap items-center gap-6">

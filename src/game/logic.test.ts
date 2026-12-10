@@ -31,7 +31,11 @@ describe('validateAccusation', () => {
   it('requires a known suspect', () => {
     expect(validateAccusation(caseData, { ...valid, suspectId: '' }).suspectId).toBeDefined()
   })
-  it.each(['', '            ', 'x'.repeat(MAX_REASONING + 1)])('rejects bad reasoning', (reasoning) => {
+  it('accepts an empty reasoning, since it is optional', () => {
+    expect(validateAccusation(caseData, { ...valid, reasoning: '' })).toEqual({})
+  })
+  it('rejects a reasoning that is too long', () => {
+    const reasoning = 'x'.repeat(MAX_REASONING + 1)
     expect(validateAccusation(caseData, { ...valid, reasoning }).reasoning).toBeDefined()
   })
 })

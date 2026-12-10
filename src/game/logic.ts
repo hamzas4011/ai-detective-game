@@ -2,7 +2,6 @@ import type { Case } from '../types'
 import { MAX_QUESTIONS } from './chatLimits'
 import type { Accusation } from './reducer'
 
-export const MIN_REASONING = 10
 export const MAX_REASONING = 500
 
 /** The code owns the truth: the AI never decides who is guilty. */
@@ -30,10 +29,8 @@ export function validateAccusation(caseData: Case, { suspectId, reasoning }: Acc
   if (!caseData.suspects.some((s) => s.id === suspectId)) {
     errors.suspectId = 'Choose who you want to accuse.'
   }
-  const length = reasoning.trim().length
-  if (length < MIN_REASONING) {
-    errors.reasoning = `Explain your reasoning in at least ${MIN_REASONING} characters.`
-  } else if (length > MAX_REASONING) {
+  // The reasoning is optional, so that a quick player can accuse with one click.
+  if (reasoning.trim().length > MAX_REASONING) {
     errors.reasoning = `Keep your reasoning under ${MAX_REASONING} characters.`
   }
   return errors

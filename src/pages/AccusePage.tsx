@@ -61,12 +61,13 @@ export function AccusePage() {
         </fieldset>
 
         <div>
-          <label htmlFor="reasoning" className="font-semibold">Why do you think so?</label>
+          <label htmlFor="reasoning" className="font-semibold">
+            Why do you think so? <span className="font-normal text-stone-400">(optional)</span>
+          </label>
           <textarea
             ref={reasoningRef}
             id="reasoning"
             rows={4}
-            required
             maxLength={MAX_REASONING}
             value={reasoning}
             onChange={(event) => setReasoning(event.target.value)}

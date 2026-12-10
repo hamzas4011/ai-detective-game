@@ -31,8 +31,12 @@ export function ResultPage() {
       <h2 className="mt-8 mb-3 text-2xl font-bold">What really happened</h2>
       <Card><p>{caseData.solution}</p></Card>
 
-      <h2 className="mt-8 mb-3 text-2xl font-bold">Your reasoning</h2>
-      <Card><p className="wrap-anywhere whitespace-pre-line">{accusation.reasoning}</p></Card>
+      {accusation.reasoning && (
+        <>
+          <h2 className="mt-8 mb-3 text-2xl font-bold">Your reasoning</h2>
+          <Card><p className="wrap-anywhere whitespace-pre-line">{accusation.reasoning}</p></Card>
+        </>
+      )}
 
       <div className="mt-8 flex flex-wrap items-center gap-6">
         <Button onClick={() => dispatch({ type: 'restart' })}>Play again</Button>
