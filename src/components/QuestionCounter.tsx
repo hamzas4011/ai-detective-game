@@ -1,9 +1,8 @@
-import { MAX_QUESTIONS } from '../game/chatLimits'
 
-export function QuestionCounter({ used }: { used: number }) {
+export function QuestionCounter({ used, max }: { used: number; max: number }) {
   return (
     <p className="font-semibold text-amber-300">
-      Questions used: {used} of {MAX_QUESTIONS}
+      Questions used: {used} of {max}
     </p>
   )
 }

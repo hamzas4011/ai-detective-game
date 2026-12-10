@@ -3,12 +3,14 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
-import { MAX_QUESTIONS } from './game/chatLimits'
+import { QUESTIONS_PER_SUSPECT } from './game/chatLimits'
+import { maxQuestions } from './game/logic'
 import { cases } from './game/loadCases'
 import type { InterrogationEvent } from './types'
 
 const caseData = cases[0]
 const [first, second] = caseData.suspects
+const MAX = maxQuestions(caseData)
 const button = (name: string) => screen.getByRole('button', { name })
 
 const reply = (text: string, ...events: InterrogationEvent[]) =>
@@ -54,7 +56,7 @@ describe('interrogation', () => {
     const input = screen.getByLabelText(`Your question to ${first.name}`)
     await user.type(input, 'Where were you?{Enter}')
     expect(screen.getByText('Where were you?')).toBeInTheDocument()
-    expect(screen.getByText('Questions used: 1 of 5')).toBeInTheDocument()
+    expect(screen.getByText(`Questions used: 1 of ${MAX}`)).toBeInTheDocument()
     expect(await screen.findByText('I was at home.')).toBeInTheDocument()
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
       caseId: caseData.id,
@@ -72,7 +74,7 @@ describe('interrogation', () => {
     await user.type(screen.getByRole('textbox'), 'Where were you?{Enter}')
     await user.click(await screen.findByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('I was at home.')).toBeInTheDocument()
-    expect(screen.getByText('Questions used: 1 of 5')).toBeInTheDocument()
+    expect(screen.getByText(`Questions used: 1 of ${MAX}`)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
   })
 
@@ -90,7 +92,7 @@ describe('interrogation', () => {
     await user.click(button(second.name))
     expect(screen.getByRole('heading', { name: `Questioning ${second.name}` })).toBeInTheDocument()
     expect(await screen.findByText('I was at home.')).toBeInTheDocument()
-    expect(screen.getByText('Questions used: 2 of 5')).toBeInTheDocument()
+    expect(screen.getByText(`Questions used: 2 of ${MAX}`)).toBeInTheDocument()
     expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body)).messages[0].clueId).toBe(clue.id)
   })
 
@@ -123,7 +125,7 @@ describe('interrogation', () => {
     await screen.findByText('I was at home.')
     cleanup()
     renderAt(`/case/${caseData.id}`)
-    expect(screen.getByText('Questions used: 1 of 5')).toBeInTheDocument()
+    expect(screen.getByText(`Questions used: 1 of ${MAX}`)).toBeInTheDocument()
   })
 
   it('starts over mid-game with one click', async () => {
@@ -133,7 +135,7 @@ describe('interrogation', () => {
     await user.type(screen.getByRole('textbox'), 'What happened?{Enter}')
     await screen.findByText('Oh no.')
     await user.click(button('Start over'))
-    expect(await screen.findByText('Questions used: 0 of 5')).toBeInTheDocument()
+    expect(await screen.findByText(`Questions used: 0 of ${MAX}`)).toBeInTheDocument()
     expect(screen.getByText(`Clues found: 0 of ${caseData.clues.length}`)).toBeInTheDocument()
     expect(screen.queryByText('Oh no.')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: `Questioning ${first.name}` })).toBeInTheDocument()
@@ -141,15 +143,21 @@ describe('interrogation', () => {
     expect(button('Start over')).toHaveFocus()
   })
 
-  it('offers the accusation where the player is looking when the questions run out', async () => {
+  it('gives each suspect their own questions, then offers the accusation', async () => {
     const user = await startGame()
-    for (let i = 1; i <= MAX_QUESTIONS; i++) {
-      await user.type(screen.getByRole('textbox'), `Question ${i}{Enter}`)
-      await screen.findByText(`Questions used: ${i} of ${MAX_QUESTIONS}`)
-      await waitFor(() => expect(screen.queryByText(/is thinking/)).not.toBeInTheDocument())
+    let used = 0
+    for (const s of caseData.suspects) {
+      await user.click(button(`Question ${s.name}`))
+      for (let i = 1; i <= QUESTIONS_PER_SUSPECT; i++) {
+        await user.type(screen.getByRole('textbox'), `Question ${i}{Enter}`)
+        await screen.findByText(`Questions used: ${++used} of ${MAX}`)
+        await waitFor(() => expect(screen.queryByText(/is thinking/)).not.toBeInTheDocument())
+      }
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+      expect(within(button(`Question ${s.name}`).closest('div')!).getByText('No questions left')).toBeInTheDocument()
+      if (s !== caseData.suspects.at(-1)) expect(screen.getByText(/Question another suspect/)).toBeInTheDocument()
     }
-    expect(screen.getByText(/no questions left/)).toBeInTheDocument()
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(screen.getByText(/no questions left\. It is time/)).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Make an accusation' })).toHaveLength(2)
   })
 
@@ -208,7 +216,7 @@ describe('accusation', () => {
     await user.click(screen.getByRole('link', { name: 'Back to the interrogation' }))
     await user.click(button(`Question ${first.name}`))
     await user.type(screen.getByRole('textbox'), 'One more thing{Enter}')
-    expect(screen.getByText('Questions used: 1 of 5')).toBeInTheDocument()
+    expect(screen.getByText(`Questions used: 1 of ${MAX}`)).toBeInTheDocument()
   })
 
   it('solves the case, shows the solution and can play again', async () => {
@@ -223,7 +231,7 @@ describe('accusation', () => {
     await user.click(button('Share'))
     expect(await screen.findByText('Copied to the clipboard')).toBeInTheDocument()
     await user.click(button('Play again'))
-    expect(await screen.findByText('Questions used: 0 of 5')).toBeInTheDocument()
+    expect(await screen.findByText(`Questions used: 0 of ${MAX}`)).toBeInTheDocument()
   })
 
   it('tells the player when the accusation is wrong', async () => {

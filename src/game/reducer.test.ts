@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_QUESTIONS } from './chatLimits'
-import { gameReducer, initialState, type GameAction, type GameState } from './reducer'
+import { QUESTIONS_PER_SUSPECT } from './chatLimits'
+import { gameReducer, initialState, questionsLeft, type GameAction, type GameState } from './reducer'
 
 const run = (actions: GameAction[], from: GameState = initialState) => actions.reduce(gameReducer, from)
 const accuse: GameAction = { type: 'accuse', accusation: { suspectId: 'a', reasoning: 'because' } }
@@ -62,9 +62,16 @@ describe('questions', () => {
     const state = run([ask], interrogating)
     expect(gameReducer(state, { ...ask, requestId: '2' })).toBe(state)
   })
-  it('stops at the question limit', () => {
-    const state = { ...interrogating, questionsUsed: MAX_QUESTIONS }
-    expect(gameReducer(state, ask)).toBe(state)
+  it('stops at the limit for one suspect, but not for the others', () => {
+    let state = interrogating
+    for (let i = 1; i <= QUESTIONS_PER_SUSPECT; i++) {
+      state = run([{ ...ask, requestId: `${i}` }, { type: 'reply', requestId: `${i}`, text: 'No.' }], state)
+    }
+    expect(questionsLeft(state, 'a')).toBe(0)
+    expect(gameReducer(state, { ...ask, requestId: 'x' })).toBe(state)
+    const other = run([{ type: 'selectSuspect', suspectId: 'b' }, { ...ask, requestId: 'y' }], state)
+    expect(questionsLeft(other, 'b')).toBe(QUESTIONS_PER_SUSPECT - 1)
+    expect(other.questionsUsed).toBe(QUESTIONS_PER_SUSPECT + 1)
   })
   it('gives the reply to the suspect who was asked, even after switching', () => {
     const state = run(

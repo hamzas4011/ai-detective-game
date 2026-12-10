@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto'
-import { MAX_QUESTIONS } from '../src/game/chatLimits.js'
+import { QUESTIONS_PER_SUSPECT } from '../src/game/chatLimits.js'
 import type { Store } from './store.js'
 
 const DAY = 24 * 60 * 60
 
-/** A few more than the game allows, because failed questions can be asked again. */
-export const MAX_PER_GAME = MAX_QUESTIONS + 10
+/** Per suspect in a game. A few more than the game allows, because failed questions can be asked again. */
+export const MAX_PER_SUSPECT = QUESTIONS_PER_SUSPECT + 5
 export const MAX_PER_USER = 150
 export const MAX_TOTAL = 3000
 
@@ -16,10 +16,10 @@ function userKey(request: Request, day: string): string {
 }
 
 /** Counts one question, and returns false if the game, the user or the whole site has had enough. */
-export async function allowQuestion(store: Store, request: Request, gameId: string): Promise<boolean> {
+export async function allowQuestion(store: Store, request: Request, gameId: string, suspectId: string): Promise<boolean> {
   const day = new Date().toISOString().slice(0, 10)
   const limits: [string, number][] = [
-    [`limit:game:${gameId}`, MAX_PER_GAME],
+    [`limit:game:${gameId}:${suspectId}`, MAX_PER_SUSPECT],
     [`limit:user:${day}:${userKey(request, day)}`, MAX_PER_USER],
     [`limit:total:${day}`, MAX_TOTAL],
   ]

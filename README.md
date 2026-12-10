@@ -13,7 +13,7 @@ A murder mystery in the browser. Question suspects played by Claude, find the li
 - One hand-written case: a murder at a snowed-in mountain hotel
 - Suspects who answer live, lie, and let clues slip when pressed
 - A notebook of clues you can confront the suspects with
-- Five questions, saved progress, a score and a share button
+- Three questions per suspect, saved progress, a score and a share button
 - Pre-written answers if the AI is unavailable, so the game can always be finished
 - Full keyboard use, screen reader support and reduced motion
 

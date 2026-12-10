@@ -5,7 +5,7 @@ import { MAX_MESSAGES, MAX_QUESTION_LENGTH } from '../src/game/chatLimits.js'
 import { cases } from './cases.js'
 import { buildHistory } from './history.js'
 import { REFUSAL_REPLY } from './interrogate.js'
-import { allowQuestion, MAX_PER_GAME, MAX_PER_USER } from './limits.js'
+import { allowQuestion, MAX_PER_SUSPECT, MAX_PER_USER } from './limits.js'
 import { createMemoryStore } from './store.js'
 
 const stream = vi.hoisted(() => vi.fn())
@@ -40,7 +40,12 @@ async function events(body: unknown = valid) {
   return (await response.text()).trim().split('\n').map((line) => JSON.parse(line))
 }
 
-beforeEach(() => stream.mockReset())
+// Every test is a new game, so the tests do not share the question limit.
+let games = 0
+beforeEach(() => {
+  stream.mockReset()
+  valid.gameId = `g${++games}`
+})
 
 describe('POST /api/interrogate', () => {
   it('streams the reply', async () => {
@@ -97,12 +102,12 @@ describe('POST /api/interrogate', () => {
   describe('a suggested question with a clue', () => {
     const kari = caseData.suspects.find((s) => s.id === 'kari')!
     const suggestion = kari.suggestions!.find((s) => s.clueId === 'wine')!
-    const clicked = { ...valid, messages: [{ role: 'player', text: suggestion.question }] }
+    const clicked = () => ({ ...valid, messages: [{ role: 'player', text: suggestion.question }] })
     const wine = caseData.clues.find((c) => c.id === 'wine')!.text
 
     it('always reveals the clue, after the answer', async () => {
       turn(['Fine, I took it.'])
-      expect(await events(clicked)).toEqual([
+      expect(await events(clicked())).toEqual([
         { type: 'text', text: 'Fine, I took it.' },
         { type: 'clue', clueId: 'wine' },
         { type: 'done' },
@@ -112,7 +117,7 @@ describe('POST /api/interrogate', () => {
 
     it('reveals it only once, even if Claude registers it too', async () => {
       turn(['Fine, I took it.'], { name: 'register_clue', input: { clue_id: 'wine' } })
-      expect((await events(clicked)).filter((e) => e.type === 'clue')).toEqual([{ type: 'clue', clueId: 'wine' }])
+      expect((await events(clicked())).filter((e) => e.type === 'clue')).toEqual([{ type: 'clue', clueId: 'wine' }])
     })
 
     it('is not forced for a question the player wrote', async () => {
@@ -160,13 +165,15 @@ describe('POST /api/interrogate', () => {
     expect(await events()).toEqual([{ type: 'error' }])
   })
 
-  it('stops a game that asks too much', async () => {
+  it('stops a game that asks one suspect too much, but not the others', async () => {
     const body = { ...valid, gameId: 'greedy' }
-    for (let i = 0; i < MAX_PER_GAME; i++) {
+    for (let i = 0; i < MAX_PER_SUSPECT; i++) {
       turn(['Hm.'])
       await events(body)
     }
     expect((await post(body)).status).toBe(429)
+    turn(['Hm.'])
+    expect((await post({ ...body, suspectId: 'mia' })).status).toBe(200)
   })
 })
 
@@ -174,9 +181,9 @@ describe('allowQuestion', () => {
   it('limits a user across games, but not other users', async () => {
     const store = createMemoryStore()
     const from = (ip: string) => new Request('http://localhost', { headers: { 'x-forwarded-for': ip } })
-    for (let i = 0; i < MAX_PER_USER; i++) expect(await allowQuestion(store, from('1.1.1.1'), `g${i}`)).toBe(true)
-    expect(await allowQuestion(store, from('1.1.1.1'), 'new')).toBe(false)
-    expect(await allowQuestion(store, from('2.2.2.2'), 'other')).toBe(true)
+    for (let i = 0; i < MAX_PER_USER; i++) expect(await allowQuestion(store, from('1.1.1.1'), `g${i}`, 'kari')).toBe(true)
+    expect(await allowQuestion(store, from('1.1.1.1'), 'new', 'kari')).toBe(false)
+    expect(await allowQuestion(store, from('2.2.2.2'), 'other', 'kari')).toBe(true)
   })
 })
 

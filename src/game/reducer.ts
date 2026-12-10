@@ -1,5 +1,5 @@
 import type { ChatMessage, GamePhase } from '../types'
-import { MAX_QUESTIONS } from './chatLimits'
+import { QUESTIONS_PER_SUSPECT } from './chatLimits'
 
 export interface Accusation {
   suspectId: string
@@ -15,6 +15,7 @@ export interface GameState {
   selectedSuspectId: string | null
   /** One conversation per suspect, keyed by suspect id. */
   chats: Record<string, ChatMessage[]>
+  /** In the whole game. The limit is per suspect: see questionsLeft. */
   questionsUsed: number
   /** The question we are waiting for an answer to. `text` is the part of the answer received so far. */
   pending: { requestId: string; suspectId: string; text: string; newClueId?: string } | null
@@ -54,13 +55,19 @@ function addMessage(state: GameState, suspectId: string, message: ChatMessage) {
   return { ...state.chats, [suspectId]: [...(state.chats[suspectId] ?? []), message] }
 }
 
+/** A failed question is taken back out of the chat, so it is not counted. */
+export function questionsLeft(state: GameState, suspectId: string): number {
+  const asked = (state.chats[suspectId] ?? []).filter((m) => m.role === 'player').length
+  return Math.max(0, QUESTIONS_PER_SUSPECT - asked)
+}
+
 /** Also used by the UI, so that "can I ask?" is only defined once. */
 export function canAsk(state: GameState): boolean {
   return (
     state.phase === 'interrogation' &&
     state.selectedSuspectId !== null &&
     state.pending === null &&
-    state.questionsUsed < MAX_QUESTIONS
+    questionsLeft(state, state.selectedSuspectId) > 0
   )
 }
 

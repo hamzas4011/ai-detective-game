@@ -20,7 +20,7 @@ export async function POST(request: Request): Promise<Response> {
     const caseData = findCase(input.caseId)
     const suspect = caseData?.suspects.find((s) => s.id === input.suspectId)
     if (!caseData || !suspect) return errorResponse(404, 'Unknown case or suspect')
-    if (!(await allowQuestion(store, request, input.gameId))) return errorResponse(429, 'Question limit reached')
+    if (!(await allowQuestion(store, request, input.gameId, suspect.id))) return errorResponse(429, 'Question limit reached')
 
     return new Response(toStream(interrogate(getClient(), caseData, suspect, input.messages)), {
       headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store' },

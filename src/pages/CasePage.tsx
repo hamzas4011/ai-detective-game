@@ -10,8 +10,9 @@ import { SuggestedQuestions } from '../components/SuggestedQuestions'
 import { SuspectCard } from '../components/SuspectCard'
 import { buttonStyles, secondaryButtonStyles } from '../components/buttonStyles'
 import { PageHeading } from '../components/PageHeading'
-import { MAX_QUESTIONS } from '../game/chatLimits'
-import { canAsk } from '../game/reducer'
+import { QUESTIONS_PER_SUSPECT } from '../game/chatLimits'
+import { maxQuestions } from '../game/logic'
+import { canAsk, questionsLeft } from '../game/reducer'
 import { useGame } from '../game/useGame'
 import type { Clue } from '../types'
 
@@ -24,7 +25,8 @@ export function CasePage() {
   const started = state.phase !== 'start'
   const suspect = caseData.suspects.find((s) => s.id === state.selectedSuspectId)
   const failed = state.failed?.suspectId === suspect?.id ? state.failed : null
-  const outOfQuestions = state.questionsUsed >= MAX_QUESTIONS
+  const outOfQuestions = caseData.suspects.every((s) => questionsLeft(state, s.id) === 0)
+  const suspectDone = suspect !== undefined && questionsLeft(state, suspect.id) === 0
 
   const firstSuspectId = caseData.suspects[0].id
 
@@ -61,13 +63,13 @@ export function CasePage() {
           <ol className="mt-2 list-decimal space-y-1 pl-6 text-stone-300">
             <li>Question the suspects. Click a suggested question, or write your own.</li>
             <li>Find the lie. When a suspect lets a clue slip, it goes into your notebook. Not every clue points to the murderer.</li>
-            <li>Accuse the murderer. You have {MAX_QUESTIONS} questions, but two or three are often enough.</li>
+            <li>Accuse the murderer. You have {QUESTIONS_PER_SUSPECT} questions for each suspect, but a few are often enough.</li>
           </ol>
         </>
       )}
       {started && (
         <div className="mt-6 flex flex-wrap items-center gap-6">
-          <QuestionCounter used={state.questionsUsed} />
+          <QuestionCounter used={state.questionsUsed} max={maxQuestions(caseData)} />
           <Link to={`/case/${caseData.id}/accuse`} className={buttonStyles}>Make an accusation</Link>
           {/* Always shown, so it keeps focus after a click. */}
           <button type="button" onClick={startOver} className={secondaryButtonStyles}>
@@ -84,6 +86,7 @@ export function CasePage() {
               suspect={s}
               index={i}
               selected={s.id === suspect?.id}
+              questionsLeft={started ? questionsLeft(state, s.id) : undefined}
               onSelect={
                 started
                   ? () => {
@@ -131,7 +134,7 @@ export function CasePage() {
                   </div>
                 )}
               </div>
-              {!outOfQuestions && (
+              {!suspectDone && (
                 <SuggestedQuestions
                   questions={suspect.suggestions?.map((s) => s.question) ?? DEFAULT_QUESTIONS}
                   asked={state.chats[suspect.id] ?? []}
@@ -139,7 +142,7 @@ export function CasePage() {
                   onSend={(text) => ask(text, suspect.id)}
                 />
               )}
-              {!outOfQuestions && (
+              {!suspectDone && (
                 <ChatInput
                   suspectName={suspect.name}
                   autoFocus={choseSuspect}
@@ -152,7 +155,9 @@ export function CasePage() {
             <p>Choose a suspect to question.</p>
           )}
           <p role="status" className="mt-4 font-semibold">
-            {outOfQuestions && 'You have no questions left. It is time to make an accusation.'}
+            {outOfQuestions
+              ? 'You have no questions left. It is time to make an accusation.'
+              : suspectDone && `You have asked ${suspect.name} all your questions. Question another suspect, or make your accusation.`}
           </p>
           {/* Right where the player is looking, not only at the top of the page. */}
           {outOfQuestions && (
@@ -175,19 +180,25 @@ export function CasePage() {
           <p>{clueToShow.text}</p>
           <p className="mt-2 text-sm text-stone-400">This uses one question.</p>
           <ul className="mt-4 space-y-2">
-            {caseData.suspects.map((s) => (
-              <li key={s.id}>
-                <Button
-                  className="w-full"
-                  onClick={() => {
-                    setClueToShow(null)
-                    ask(`Look at this: ${clueToShow.text} How do you explain it?`, s.id, clueToShow.id)
-                  }}
-                >
-                  {s.name}
-                </Button>
-              </li>
-            ))}
+            {caseData.suspects.map((s) => {
+              const left = questionsLeft(state, s.id) > 0
+              return (
+                <li key={s.id}>
+                  <Button
+                    className="w-full"
+                    aria-disabled={!left}
+                    onClick={() => {
+                      if (!left) return
+                      setClueToShow(null)
+                      ask(`Look at this: ${clueToShow.text} How do you explain it?`, s.id, clueToShow.id)
+                    }}
+                  >
+                    {s.name}
+                    {!left && ' (no questions left)'}
+                  </Button>
+                </li>
+              )
+            })}
           </ul>
         </Modal>
       )}

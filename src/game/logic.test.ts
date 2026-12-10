@@ -17,8 +17,8 @@ describe('calculateScore', () => {
   const all = caseData.clues.length
   it('gives the maximum for a perfect game', () => expect(calculateScore(caseData, true, 0, all)).toBe(MAX_SCORE))
   it('rewards fewer questions and more clues', () => {
-    expect(calculateScore(caseData, true, 10, 1)).toBeGreaterThan(calculateScore(caseData, true, 20, 1))
-    expect(calculateScore(caseData, true, 10, 2)).toBeGreaterThan(calculateScore(caseData, true, 10, 1))
+    expect(calculateScore(caseData, true, 2, 1)).toBeGreaterThan(calculateScore(caseData, true, 6, 1))
+    expect(calculateScore(caseData, true, 2, 2)).toBeGreaterThan(calculateScore(caseData, true, 2, 1))
   })
   it('only counts clues when the accusation is wrong', () => {
     expect(calculateScore(caseData, false, 0, 0)).toBe(0)

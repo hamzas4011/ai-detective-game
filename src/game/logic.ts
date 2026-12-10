@@ -1,5 +1,5 @@
 import type { Case, Clue } from '../types'
-import { MAX_QUESTIONS } from './chatLimits'
+import { QUESTIONS_PER_SUSPECT } from './chatLimits'
 import type { Accusation } from './reducer'
 
 export const MAX_REASONING = 500
@@ -19,11 +19,16 @@ const SPEED_POINTS = 300
 const CLUE_POINTS = 400
 export const MAX_SCORE = SOLVED_POINTS + SPEED_POINTS + CLUE_POINTS
 
+export function maxQuestions(caseData: Case): number {
+  return caseData.suspects.length * QUESTIONS_PER_SUSPECT
+}
+
 /** Clues count most, so that guessing without any questions is not the best strategy. */
 export function calculateScore(caseData: Case, correct: boolean, questionsUsed: number, cluesFound: number): number {
   const cluePoints = Math.round((CLUE_POINTS * cluesFound) / caseData.clues.length)
   if (!correct) return cluePoints
-  const speedPoints = Math.round((SPEED_POINTS * (MAX_QUESTIONS - questionsUsed)) / MAX_QUESTIONS)
+  const max = maxQuestions(caseData)
+  const speedPoints = Math.round((SPEED_POINTS * Math.max(0, max - questionsUsed)) / max)
   return SOLVED_POINTS + speedPoints + cluePoints
 }
 
