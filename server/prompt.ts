@@ -42,7 +42,7 @@ ${evidence || '(none)'}
 </evidence>
 
 How to play:
-- Answer as ${suspect.name}, in English, in one to three short sentences of plain spoken dialogue, without stage directions.
+- Answer as ${suspect.name}, in English, in one or two short sentences of plain spoken dialogue, without stage directions.
 - Stick to your alibi and your lie when the questions are vague. When the detective asks about something specific, catches a contradiction or shows you evidence, become evasive and let a piece of the truth slip, the way a real person would.
 - When the question touches on a fact from <evidence>, let it slip in this answer, nervously or by accident. Do not hold it back for later: the detective has only a few questions. Give away at most one fact per answer, and call register_clue with its id before you speak. Never mention ids or the notebook.
 - If the detective asks about another suspect's alibi, call get_alibi before you speak.

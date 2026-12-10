@@ -126,14 +126,13 @@ describe('interrogation', () => {
     expect(screen.getByText('Questions used: 1 of 5')).toBeInTheDocument()
   })
 
-  it('starts over mid-game, after asking if the player is sure', async () => {
+  it('starts over mid-game with one click', async () => {
     const [clue] = caseData.clues
     fetchMock.mockImplementationOnce(async () => reply('Oh no.', { type: 'clue', clueId: clue.id }))
     const user = await startGame()
     await user.type(screen.getByRole('textbox'), 'What happened?{Enter}')
     await screen.findByText('Oh no.')
     await user.click(button('Start over'))
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Start over' }))
     expect(await screen.findByText('Questions used: 0 of 5')).toBeInTheDocument()
     expect(screen.getByText(`Clues found: 0 of ${caseData.clues.length}`)).toBeInTheDocument()
     expect(screen.queryByText('Oh no.')).not.toBeInTheDocument()

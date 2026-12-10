@@ -8,7 +8,7 @@ import { Notebook } from '../components/Notebook'
 import { QuestionCounter } from '../components/QuestionCounter'
 import { SuggestedQuestions } from '../components/SuggestedQuestions'
 import { SuspectCard } from '../components/SuspectCard'
-import { buttonStyles } from '../components/buttonStyles'
+import { buttonStyles, secondaryButtonStyles } from '../components/buttonStyles'
 import { PageHeading } from '../components/PageHeading'
 import { MAX_QUESTIONS } from '../game/chatLimits'
 import { canAsk } from '../game/reducer'
@@ -21,7 +21,6 @@ export function CasePage() {
   const { caseData, state, dispatch, ask } = useGame()
   const [clueToShow, setClueToShow] = useState<Clue | null>(null)
   const [choseSuspect, setChoseSuspect] = useState(false)
-  const [confirmRestart, setConfirmRestart] = useState(false)
   const started = state.phase !== 'start'
   const suspect = caseData.suspects.find((s) => s.id === state.selectedSuspectId)
   const failed = state.failed?.suspectId === suspect?.id ? state.failed : null
@@ -38,6 +37,15 @@ export function CasePage() {
 
   // Coming back from the accusation page continues the interrogation.
   useEffect(() => dispatch({ type: 'resumeInterrogation' }), [dispatch])
+
+  // No "Are you sure?": a game is short, so starting over is quick and losing one costs little.
+  function startOver() {
+    setChoseSuspect(false)
+    // Started again in the same update, so the page never blinks and the button keeps focus.
+    dispatch({ type: 'restart' })
+    dispatch({ type: 'start', gameId: crypto.randomUUID() })
+    dispatch({ type: 'selectSuspect', suspectId: firstSuspectId })
+  }
 
   if (state.phase === 'end') return <Navigate to={`/case/${caseData.id}/result`} replace />
 
@@ -61,13 +69,9 @@ export function CasePage() {
         <div className="mt-6 flex flex-wrap items-center gap-6">
           <QuestionCounter used={state.questionsUsed} />
           <Link to={`/case/${caseData.id}/accuse`} className={buttonStyles}>Make an accusation</Link>
-          {/* Always shown, so focus can return here when the dialog closes. */}
-          <button
-            type="button"
-            onClick={() => setConfirmRestart(true)}
-            className="cursor-pointer text-stone-300 underline underline-offset-4 hover:text-amber-200"
-          >
-            Start over
+          {/* Always shown, so it keeps focus after a click. */}
+          <button type="button" onClick={startOver} className={secondaryButtonStyles}>
+            <span aria-hidden="true">↻</span> Start over
           </button>
         </div>
       )}
@@ -164,25 +168,6 @@ export function CasePage() {
           canShow={state.pending === null && !outOfQuestions}
           onShow={setClueToShow}
         />
-      )}
-
-      {confirmRestart && (
-        <Modal title="Start over?" onClose={() => setConfirmRestart(false)}>
-          <p>Your questions, answers and clues will be cleared, and you get {MAX_QUESTIONS} new questions.</p>
-          <Button
-            className="mt-4 w-full"
-            onClick={() => {
-              setConfirmRestart(false)
-              setChoseSuspect(false)
-              // Started again in the same update, so the page never blinks and focus can return to the button.
-              dispatch({ type: 'restart' })
-              dispatch({ type: 'start', gameId: crypto.randomUUID() })
-              dispatch({ type: 'selectSuspect', suspectId: firstSuspectId })
-            }}
-          >
-            Start over
-          </Button>
-        </Modal>
       )}
 
       {clueToShow && (
