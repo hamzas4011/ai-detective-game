@@ -86,7 +86,9 @@ describe('interrogation', () => {
     await user.type(screen.getByRole('textbox'), 'What happened?{Enter}')
     expect(await screen.findByText('Oh no.')).toBeInTheDocument()
     expect(screen.getByText(`Clues found: 1 of ${caseData.clues.length}`)).toBeInTheDocument()
-    // The chat says so too, as the notebook is further down the page.
+    const about = caseData.suspects.find((s) => s.id === clue.suspectId)!
+    expect(screen.getByRole('region', { name: 'Notebook' })).toHaveTextContent(`About ${about.name}`)
+    // The chat says so too, as the notebook is below the chat on a phone.
     expect(screen.getByRole('log')).toHaveTextContent(`New clue in your notebook: ${clue.text}`)
     await user.click(button(`Confront a suspect with: ${clue.text}`))
     await user.click(button(second.name))
@@ -192,6 +194,21 @@ describe('accusation', () => {
     await user.click(screen.getByRole('link', { name: 'Make an accusation' }))
     return user
   }
+
+  it('shows the clues found, and says so when there are none', async () => {
+    const [clue] = caseData.clues
+    fetchMock.mockImplementationOnce(async () => reply('Oh no.', { type: 'clue', clueId: clue.id }))
+    const user = await startGame()
+    await user.click(button(`Question ${first.name}`))
+    await user.click(screen.getByRole('link', { name: 'Make an accusation' }))
+    expect(screen.getByText('You have not found any clues yet.', { exact: false })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Question the suspects' }))
+    await user.type(screen.getByRole('textbox'), 'What happened?{Enter}')
+    await screen.findByText('Oh no.')
+    await user.click(screen.getByRole('link', { name: 'Make an accusation' }))
+    expect(screen.getByText(clue.text)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Confront/ })).not.toBeInTheDocument()
+  })
 
   async function accuse(name: string, reasoning = 'The alibi is a lie.') {
     const user = await openAccusation()

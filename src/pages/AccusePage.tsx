@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router'
 import { Button } from '../components/Button'
+import { ClueItem } from '../components/ClueItem'
 import { PageHeading } from '../components/PageHeading'
 import { MAX_REASONING, validateAccusation, type AccusationErrors } from '../game/logic'
 import { useGame } from '../game/useGame'
@@ -15,6 +16,8 @@ export function AccusePage() {
 
   // The URL decides where the player is; this keeps the game phase in step with it.
   useEffect(() => dispatch({ type: 'openAccusation' }), [dispatch])
+
+  const found = caseData.clues.filter((c) => state.clues.includes(c.id))
 
   if (state.phase === 'start') return <Navigate to={`/case/${caseData.id}`} replace />
   if (state.phase === 'end') return <Navigate to={`/case/${caseData.id}/result`} replace />
@@ -33,6 +36,26 @@ export function AccusePage() {
     <main className="mx-auto max-w-3xl p-6">
       <PageHeading>Make your accusation</PageHeading>
       <p className="mt-2 text-stone-300">{caseData.title}. You only get one try.</p>
+
+      {/* The clues in front of the player at the moment they matter most. */}
+      <h2 className="mt-6 text-xl font-bold">Your clues</h2>
+      {found.length === 0 ? (
+        <p className="mt-2 text-stone-400">
+          You have not found any clues yet.{' '}
+          <Link to={`/case/${caseData.id}`} className="text-amber-300 underline">Question the suspects</Link> first?
+        </p>
+      ) : (
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          {found.map((clue) => {
+            const index = caseData.suspects.findIndex((s) => s.id === clue.suspectId)
+            return (
+              <li key={clue.id}>
+                <ClueItem clue={clue} suspect={caseData.suspects[index]} suspectIndex={index} />
+              </li>
+            )
+          })}
+        </ul>
+      )}
 
       <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-6">
         <fieldset aria-describedby={errors.suspectId ? 'suspect-error' : undefined}>

@@ -100,79 +100,80 @@ export function CasePage() {
         ))}
       </ul>
 
+      {/* Side by side on a wide screen, so the player sees clues appear while asking. */}
       {started && (
-        <section aria-labelledby="chat-heading" className="mt-8">
-          <h2 id="chat-heading" className="mb-4 text-2xl font-bold">
-            {suspect ? `Questioning ${suspect.name}` : 'Interrogation'}
-          </h2>
-          {suspect ? (
-            <div key={suspect.id}>
-              <MessageList
-                messages={state.chats[suspect.id] ?? []}
-                suspectName={suspect.name}
-                portraitSeed={suspect.id + suspect.name}
-                portraitIndex={caseData.suspects.indexOf(suspect)}
-                pendingText={state.pending?.suspectId === suspect.id ? state.pending.text : null}
-                clues={caseData.clues}
-              />
-              <div role="alert">
-                {failed && (
-                  <div className="mt-4 flex flex-wrap items-center gap-4">
-                    <p className="wrap-anywhere">
-                      {failed.reason === 'limit'
-                        ? 'You have reached the limit for questions. Come back tomorrow, or make your accusation now.'
-                        : `Your question “${failed.text}” could not be answered. It was not counted.`}
-                    </p>
-                    {failed.reason === 'error' && (
-                      <Button
-                        aria-disabled={!canAsk(state)}
-                        onClick={() => ask(failed.text, failed.suspectId, failed.clueId)}
-                      >
-                        Try again
-                      </Button>
-                    )}
-                  </div>
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-3">
+          <section aria-labelledby="chat-heading" className="lg:col-span-2">
+            <h2 id="chat-heading" className="mb-4 text-2xl font-bold">
+              {suspect ? `Questioning ${suspect.name}` : 'Interrogation'}
+            </h2>
+            {suspect ? (
+              <div key={suspect.id}>
+                <MessageList
+                  messages={state.chats[suspect.id] ?? []}
+                  suspectName={suspect.name}
+                  portraitSeed={suspect.id + suspect.name}
+                  portraitIndex={caseData.suspects.indexOf(suspect)}
+                  pendingText={state.pending?.suspectId === suspect.id ? state.pending.text : null}
+                  clues={caseData.clues}
+                />
+                <div role="alert">
+                  {failed && (
+                    <div className="mt-4 flex flex-wrap items-center gap-4">
+                      <p className="wrap-anywhere">
+                        {failed.reason === 'limit'
+                          ? 'You have reached the limit for questions. Come back tomorrow, or make your accusation now.'
+                          : `Your question “${failed.text}” could not be answered. It was not counted.`}
+                      </p>
+                      {failed.reason === 'error' && (
+                        <Button
+                          aria-disabled={!canAsk(state)}
+                          onClick={() => ask(failed.text, failed.suspectId, failed.clueId)}
+                        >
+                          Try again
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
+                {!suspectDone && (
+                  <SuggestedQuestions
+                    questions={suspect.suggestions?.map((s) => s.question) ?? DEFAULT_QUESTIONS}
+                    asked={state.chats[suspect.id] ?? []}
+                    canSend={canAsk(state)}
+                    onSend={(text) => ask(text, suspect.id)}
+                  />
+                )}
+                {!suspectDone && (
+                  <ChatInput
+                    suspectName={suspect.name}
+                    autoFocus={choseSuspect}
+                    canSend={canAsk(state)}
+                    onSend={(text) => ask(text, suspect.id)}
+                  />
                 )}
               </div>
-              {!suspectDone && (
-                <SuggestedQuestions
-                  questions={suspect.suggestions?.map((s) => s.question) ?? DEFAULT_QUESTIONS}
-                  asked={state.chats[suspect.id] ?? []}
-                  canSend={canAsk(state)}
-                  onSend={(text) => ask(text, suspect.id)}
-                />
-              )}
-              {!suspectDone && (
-                <ChatInput
-                  suspectName={suspect.name}
-                  autoFocus={choseSuspect}
-                  canSend={canAsk(state)}
-                  onSend={(text) => ask(text, suspect.id)}
-                />
-              )}
-            </div>
-          ) : (
-            <p>Choose a suspect to question.</p>
-          )}
-          <p role="status" className="mt-4 font-semibold">
-            {outOfQuestions
-              ? 'You have no questions left. It is time to make an accusation.'
-              : suspectDone && `You have asked ${suspect.name} all your questions. Question another suspect, or make your accusation.`}
-          </p>
-          {/* Right where the player is looking, not only at the top of the page. */}
-          {outOfQuestions && (
-            <Link to={`/case/${caseData.id}/accuse`} className={`${buttonStyles} mt-4`}>Make an accusation</Link>
-          )}
-        </section>
-      )}
-
-      {started && (
-        <Notebook
-          clues={caseData.clues.filter((c) => state.clues.includes(c.id))}
-          total={caseData.clues.length}
-          canShow={state.pending === null && !outOfQuestions}
-          onShow={setClueToShow}
-        />
+            ) : (
+              <p>Choose a suspect to question.</p>
+            )}
+            <p role="status" className="mt-4 font-semibold">
+              {outOfQuestions
+                ? 'You have no questions left. It is time to make an accusation.'
+                : suspectDone && `You have asked ${suspect.name} all your questions. Question another suspect, or make your accusation.`}
+            </p>
+            {/* Right where the player is looking, not only at the top of the page. */}
+            {outOfQuestions && (
+              <Link to={`/case/${caseData.id}/accuse`} className={`${buttonStyles} mt-4`}>Make an accusation</Link>
+            )}
+          </section>
+          <Notebook
+            clues={caseData.clues.filter((c) => state.clues.includes(c.id))}
+            total={caseData.clues.length}
+            suspects={caseData.suspects}
+            canShow={state.pending === null && !outOfQuestions}
+            onShow={setClueToShow}
+          />
+        </div>
       )}
 
       {clueToShow && (
