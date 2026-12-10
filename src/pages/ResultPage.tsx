@@ -1,4 +1,4 @@
-import { Link, Navigate } from 'react-router'
+import { Navigate } from 'react-router'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { PageHeading } from '../components/PageHeading'
@@ -41,7 +41,6 @@ export function ResultPage() {
       <div className="mt-8 flex flex-wrap items-center gap-6">
         <Button onClick={() => dispatch({ type: 'restart' })}>Play again</Button>
         {correct && <ShareButton questionsUsed={state.questionsUsed} />}
-        <Link to="/" className="text-amber-300 underline">Back to the start</Link>
       </div>
     </main>
   )

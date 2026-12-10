@@ -6,7 +6,7 @@ A murder mystery in the browser. Question suspects played by Claude, find the li
 
 *Recorded with scripted replies in place of the AI.*
 
-**Try it:** press *Play*, click the suggested questions, then make your accusation.
+**Try it:** click the suggested questions, then make your accusation.
 
 ## Features
 

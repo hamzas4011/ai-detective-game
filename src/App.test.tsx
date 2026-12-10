@@ -32,21 +32,12 @@ async function startGame() {
   return user
 }
 
-describe('home page', () => {
-  it('goes straight into the interrogation with one click', async () => {
-    const user = renderAt('/')
-    await user.click(screen.getByRole('link', { name: 'Play' }))
-    // The heading gets focus, so screen readers start with the case, not the input.
-    expect(await screen.findByRole('heading', { level: 1, name: caseData.title })).toHaveFocus()
+describe('start', () => {
+  it('goes straight into the interrogation, with no front page', async () => {
+    renderAt('/')
+    expect(await screen.findByRole('heading', { level: 1, name: caseData.title })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: `Questioning ${first.name}` })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'How to play' })).toBeInTheDocument()
-  })
-
-  it('offers to continue a game', async () => {
-    await startGame()
-    cleanup()
-    renderAt('/')
-    expect(screen.getByRole('link', { name: 'Continue' })).toBeInTheDocument()
   })
 })
 
