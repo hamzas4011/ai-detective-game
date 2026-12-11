@@ -240,7 +240,9 @@ describe('accusation', () => {
     expect(screen.getByText(caseData.solution)).toBeInTheDocument()
     // No clues found: right, but only a lucky guess.
     expect(screen.getByText(/1 of 3 stars/).closest('p')).toHaveTextContent('1 of 3 stars: Lucky guess')
-    expect(screen.getByText(`0 questions · 0 of ${caseData.clues.length} clues found`)).toBeInTheDocument()
+    const evidence = caseData.clues.filter((c) => c.suspectId === culprit.id).length
+    expect(screen.getByText(`0 questions · 0 of ${evidence} clues against ${culprit.name}`)).toBeInTheDocument()
+    expect(screen.getByText(`Find every clue against ${culprit.name} for 3 stars.`)).toBeInTheDocument()
     // Every clue is listed, so the player learns which ones mattered.
     expect(screen.getAllByText(/Missed, /)).toHaveLength(caseData.clues.length)
     expect(screen.getAllByText(/points to the murderer\./).length).toBeGreaterThan(0)
@@ -256,6 +258,9 @@ describe('accusation', () => {
     expect(screen.getByRole('heading', { name: 'Wrong suspect' })).toBeInTheDocument()
     expect(screen.getByText(`${innocent.name} is innocent. The murderer was ${culprit.name}.`)).toBeInTheDocument()
     expect(screen.getByText(/0 of 3 stars/).closest('p')).toHaveTextContent('0 of 3 stars: The murderer got away')
+
+    // The hint is only for a right answer: here the lesson is who did it.
+    expect(screen.queryByText(/for 3 stars/)).not.toBeInTheDocument()
   })
 
   it.each(['accuse', 'result'])('sends /%s to the case when the game has not started', async (page) => {

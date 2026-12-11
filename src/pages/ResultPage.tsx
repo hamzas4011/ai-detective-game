@@ -18,6 +18,9 @@ export function ResultPage() {
   const culprit = caseData.suspects.find((s) => s.id === caseData.culpritId)
   const accused = caseData.suspects.find((s) => s.id === accusation.suspectId)
   const questions = `${state.questionsUsed} question${state.questionsUsed === 1 ? '' : 's'}`
+  // Only these count for the stars: red herrings are not needed, so "of 4" would look like a miss.
+  const evidence = caseData.clues.filter((c) => pointsToCulprit(caseData, c))
+  const evidenceFound = evidence.filter((c) => state.clues.includes(c.id)).length
 
   return (
     <main className="mx-auto max-w-3xl p-6">
@@ -37,8 +40,11 @@ export function ResultPage() {
           {rank.title}
         </p>
         <p className="mt-2 text-stone-300">
-          {questions} · {state.clues.length} of {caseData.clues.length} clues found
+          {questions} · {evidenceFound} of {evidence.length} clues against {culprit?.name}
         </p>
+        {correct && rank.stars < 3 && (
+          <p className="mt-2 text-sm text-stone-400">Find every clue against {culprit?.name} for 3 stars.</p>
+        )}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
           <Button onClick={() => dispatch({ type: 'restart' })}>Play again</Button>
           {correct && <ShareButton questionsUsed={state.questionsUsed} />}
