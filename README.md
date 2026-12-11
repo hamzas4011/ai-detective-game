@@ -29,7 +29,7 @@ A murder mystery in the browser. Question suspects played by Claude, find the li
 | Prompt, tools and limits | `server/` |
 | The case, as a JSON file | `src/data/cases/` |
 
-When you ask a question, `/api/interrogate` streams the answer back as it is written. Claude can call two tools: `register_clue` and `get_alibi`. The code runs them, and rejects any clue the suspect could not know.
+When you ask a question, `/api/interrogate` sends back the clues and the answer as a stream of events. Claude can call two tools: `register_clue` and `get_alibi`. The code runs them, rejects any clue the suspect could not know, and never shows what Claude writes before a tool call.
 
 **Cost control:** a small model (Claude Haiku), prompt caching, a short history with a summary, and limits per game, per user and per day.
 
