@@ -45,7 +45,7 @@ npm run dev
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit and UI tests |
+| `npm test` | Unit and UI tests, and axe accessibility checks on every screen |
 | `npm run lint` | ESLint |
 | `npm run build` | Type check and production build |
 | `npm run evals` | Attacks the real AI with trick questions. Needs an API key and costs a little |

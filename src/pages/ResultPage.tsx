@@ -34,7 +34,7 @@ export function ResultPage() {
         <p className="mt-6 text-2xl font-bold text-amber-300">
           <span aria-hidden="true" className="mr-3 tracking-widest">
             {'★'.repeat(rank.stars)}
-            <span className="text-stone-600">{'★'.repeat(3 - rank.stars)}</span>
+            <span className="text-stone-500">{'★'.repeat(3 - rank.stars)}</span>
           </span>
           <span className="sr-only">{rank.stars} of 3 stars: </span>
           {rank.title}
@@ -60,7 +60,7 @@ export function ResultPage() {
           const found = state.clues.includes(clue.id)
           return (
             <li key={clue.id} className="flex gap-3">
-              <span aria-hidden="true" className={`font-bold ${found ? 'text-green-400' : 'text-stone-500'}`}>
+              <span aria-hidden="true" className={`font-bold ${found ? 'text-green-400' : 'text-stone-400'}`}>
                 {found ? '✓' : '✗'}
               </span>
               <p>
