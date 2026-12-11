@@ -2,8 +2,6 @@ import type { Case, Clue } from '../types'
 import { QUESTIONS_PER_SUSPECT } from './chatLimits'
 import type { Accusation } from './reducer'
 
-export const MAX_REASONING = 500
-
 /** The code owns the truth: the AI never decides who is guilty. */
 export function checkAccusation(caseData: Case, suspectId: string): boolean {
   return caseData.culpritId === suspectId
@@ -38,14 +36,10 @@ export function rankGame(caseData: Case, correct: boolean, foundClueIds: string[
 
 export type AccusationErrors = Partial<Record<keyof Accusation, string>>
 
-export function validateAccusation(caseData: Case, { suspectId, reasoning }: Accusation): AccusationErrors {
+export function validateAccusation(caseData: Case, { suspectId }: Accusation): AccusationErrors {
   const errors: AccusationErrors = {}
   if (!caseData.suspects.some((s) => s.id === suspectId)) {
     errors.suspectId = 'Choose who you want to accuse.'
-  }
-  // The reasoning is optional, so that a quick player can accuse with one click.
-  if (reasoning.trim().length > MAX_REASONING) {
-    errors.reasoning = `Keep your reasoning under ${MAX_REASONING} characters.`
   }
   return errors
 }

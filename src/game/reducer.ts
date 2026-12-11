@@ -3,7 +3,6 @@ import { QUESTIONS_PER_SUSPECT } from './chatLimits'
 
 export interface Accusation {
   suspectId: string
-  reasoning: string
 }
 
 export type FailReason = 'error' | 'limit'

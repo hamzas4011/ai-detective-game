@@ -3,7 +3,7 @@ import { QUESTIONS_PER_SUSPECT } from './chatLimits'
 import { gameReducer, initialState, questionsLeft, type GameAction, type GameState } from './reducer'
 
 const run = (actions: GameAction[], from: GameState = initialState) => actions.reduce(gameReducer, from)
-const accuse: GameAction = { type: 'accuse', accusation: { suspectId: 'a', reasoning: 'because' } }
+const accuse: GameAction = { type: 'accuse', accusation: { suspectId: 'a' } }
 const ask: GameAction = { type: 'ask', requestId: '1', text: ' Where were you? ' }
 
 const interrogating = run([{ type: 'start', gameId: 'g' }, { type: 'selectSuspect', suspectId: 'a' }])

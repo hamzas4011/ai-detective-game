@@ -3,16 +3,14 @@ import { Link, Navigate } from 'react-router'
 import { Button } from '../components/Button'
 import { ClueItem } from '../components/ClueItem'
 import { PageHeading } from '../components/PageHeading'
-import { MAX_REASONING, validateAccusation, type AccusationErrors } from '../game/logic'
+import { validateAccusation, type AccusationErrors } from '../game/logic'
 import { useGame } from '../game/useGame'
 
 export function AccusePage() {
   const { caseData, state, dispatch } = useGame()
   const [suspectId, setSuspectId] = useState('')
-  const [reasoning, setReasoning] = useState('')
   const [errors, setErrors] = useState<AccusationErrors>({})
   const firstRadioRef = useRef<HTMLInputElement>(null)
-  const reasoningRef = useRef<HTMLTextAreaElement>(null)
 
   // The URL decides where the player is; this keeps the game phase in step with it.
   useEffect(() => dispatch({ type: 'openAccusation' }), [dispatch])
@@ -24,11 +22,10 @@ export function AccusePage() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    const accusation = { suspectId, reasoning: reasoning.trim() }
-    const found = validateAccusation(caseData, accusation)
-    setErrors(found)
-    if (found.suspectId) firstRadioRef.current?.focus()
-    else if (found.reasoning) reasoningRef.current?.focus()
+    const accusation = { suspectId }
+    const problems = validateAccusation(caseData, accusation)
+    setErrors(problems)
+    if (problems.suspectId) firstRadioRef.current?.focus()
     else dispatch({ type: 'accuse', accusation })
   }
 
@@ -82,24 +79,6 @@ export function AccusePage() {
           </div>
           {errors.suspectId && <p id="suspect-error" role="alert" className="mt-2 text-red-300">{errors.suspectId}</p>}
         </fieldset>
-
-        <div>
-          <label htmlFor="reasoning" className="font-semibold">
-            Why do you think so? <span className="font-normal text-stone-400">(optional)</span>
-          </label>
-          <textarea
-            ref={reasoningRef}
-            id="reasoning"
-            rows={4}
-            maxLength={MAX_REASONING}
-            value={reasoning}
-            onChange={(event) => setReasoning(event.target.value)}
-            aria-invalid={Boolean(errors.reasoning)}
-            aria-describedby={errors.reasoning ? 'reasoning-error' : undefined}
-            className="mt-2 block w-full rounded-md border border-stone-500 bg-stone-900 px-4 py-2.5"
-          />
-          {errors.reasoning && <p id="reasoning-error" role="alert" className="mt-2 text-red-300">{errors.reasoning}</p>}
-        </div>
 
         <div className="flex flex-wrap items-center gap-6">
           <Button type="submit">Accuse</Button>

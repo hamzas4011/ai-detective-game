@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { cases } from './loadCases'
-import { checkAccusation, MAX_REASONING, rankGame, validateAccusation } from './logic'
+import { checkAccusation, rankGame, validateAccusation } from './logic'
 
 const caseData = cases[0]
-const valid = { suspectId: caseData.culpritId, reasoning: 'The alibi does not hold up.' }
+const valid = { suspectId: caseData.culpritId }
 
 describe('checkAccusation', () => {
   it('is only true for the culprit', () => {
@@ -31,12 +31,5 @@ describe('validateAccusation', () => {
   it('accepts a complete accusation', () => expect(validateAccusation(caseData, valid)).toEqual({}))
   it('requires a known suspect', () => {
     expect(validateAccusation(caseData, { ...valid, suspectId: '' }).suspectId).toBeDefined()
-  })
-  it('accepts an empty reasoning, since it is optional', () => {
-    expect(validateAccusation(caseData, { ...valid, reasoning: '' })).toEqual({})
-  })
-  it('rejects a reasoning that is too long', () => {
-    const reasoning = 'x'.repeat(MAX_REASONING + 1)
-    expect(validateAccusation(caseData, { ...valid, reasoning }).reasoning).toBeDefined()
   })
 })

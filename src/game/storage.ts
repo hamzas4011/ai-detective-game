@@ -48,5 +48,5 @@ function isValid(value: unknown, caseData: Case): value is SavedGame {
   }
   if (!Array.isArray(clues) || !clues.every((id) => caseData.clues.some((c) => c.id === id))) return false
   if (phase !== 'end') return true
-  return accusation != null && isSuspect(accusation.suspectId) && typeof accusation.reasoning === 'string'
+  return accusation != null && isSuspect(accusation.suspectId)
 }

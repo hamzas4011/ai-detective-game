@@ -210,21 +210,19 @@ describe('accusation', () => {
     expect(screen.queryByRole('button', { name: /Confront/ })).not.toBeInTheDocument()
   })
 
-  async function accuse(name: string, reasoning = 'The alibi is a lie.') {
+  async function accuse(name: string) {
     const user = await openAccusation()
     await user.click(screen.getByLabelText(name))
-    if (reasoning) await user.type(screen.getByLabelText(/Why do you think so\?/), reasoning)
     await user.click(button('Accuse'))
     return user
   }
 
-  it('shows errors and focuses the first invalid field', async () => {
+  it('asks for a suspect and focuses the choice', async () => {
     const user = await openAccusation()
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
     expect(document.title).toBe('Make your accusation – AI Detective Game')
     await user.click(button('Accuse'))
-    // Only the suspect is required: the reasoning is optional.
-    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose who you want to accuse.')
     expect(screen.getAllByRole('radio')[0]).toHaveFocus()
   })
 
@@ -258,12 +256,6 @@ describe('accusation', () => {
     expect(screen.getByRole('heading', { name: 'Wrong suspect' })).toBeInTheDocument()
     expect(screen.getByText(`${innocent.name} is innocent. The murderer was ${culprit.name}.`)).toBeInTheDocument()
     expect(screen.getByText(/0 of 3 stars/).closest('p')).toHaveTextContent('0 of 3 stars: The murderer got away')
-  })
-
-  it('can accuse without writing a reasoning', async () => {
-    await accuse(culprit.name, '')
-    expect(screen.getByRole('heading', { name: 'Case solved!' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Your reasoning' })).not.toBeInTheDocument()
   })
 
   it.each(['accuse', 'result'])('sends /%s to the case when the game has not started', async (page) => {
