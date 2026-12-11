@@ -14,6 +14,11 @@
     outline: 3px solid var(--color-amber-300);
     outline-offset: 2px;
   }
+  /* Headings only get focus from code after a page change, so screen readers notice it.
+     They cannot be reached with Tab, so an outline there only looks like a glitch. */
+  h1[tabindex='-1']:focus {
+    outline: none;
+  }
 }
 
 /* <ViewTransition> in App.tsx fades between pages and phases. */
