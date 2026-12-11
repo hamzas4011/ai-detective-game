@@ -32,7 +32,7 @@ export function MessageList({ messages, suspectName, portraitSeed, portraitIndex
       aria-label={`Conversation with ${suspectName}`}
       tabIndex={0}
       // Small while empty, grows with the conversation, then scrolls.
-      className="flex max-h-80 min-h-16 flex-col gap-3 overflow-y-auto rounded-lg border border-stone-700 bg-stone-900 p-4"
+      className="flex max-h-80 min-h-28 flex-col gap-3 overflow-y-auto rounded-lg border border-stone-700 bg-stone-900 p-4"
     >
       {messages.length === 0 && <p className="text-stone-400">Ask {suspectName} your first question.</p>}
       {messages.map((message, index) => (
