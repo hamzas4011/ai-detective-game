@@ -53,9 +53,13 @@ export function CasePage() {
 
   return (
     <main className="mx-auto max-w-5xl p-6">
+      <p className="mb-1 text-sm font-semibold tracking-wider text-amber-300 uppercase">AI Detective Game</p>
       <PageHeading>{caseData.title}</PageHeading>
       <p className="mt-2 text-stone-400">{caseData.place} – {caseData.time}</p>
-      <p className="mt-4 max-w-2xl">{caseData.description}</p>
+      <p className="mt-4 max-w-2xl">
+        {caseData.description}{' '}
+        <span className="text-amber-200">The suspects are played by AI, so you can ask them anything.</span>
+      </p>
 
       {state.questionsUsed === 0 && (
         <>
