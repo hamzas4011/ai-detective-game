@@ -48,13 +48,19 @@ beforeEach(() => {
 })
 
 describe('POST /api/interrogate', () => {
-  it('streams the reply', async () => {
+  it('sends the reply', async () => {
     turn(['In the ', 'kitchen.'])
-    expect(await events()).toEqual([
-      { type: 'text', text: 'In the ' },
-      { type: 'text', text: 'kitchen.' },
-      { type: 'done' },
-    ])
+    expect(await events()).toEqual([{ type: 'text', text: 'In the kitchen.' }, { type: 'done' }])
+  })
+
+  it.each([
+    ['*sighs* In the kitchen.', 'In the kitchen.'],
+    ['Kari Lund: In the kitchen.', 'In the kitchen.'],
+    ['Kari: "In the kitchen."', 'In the kitchen.'],
+    ['In the kitchen. *wipes her hands*', 'In the kitchen.'],
+  ])('tidies a reply that breaks the rules: %s', async (raw, clean) => {
+    turn([raw])
+    expect(await events()).toEqual([{ type: 'text', text: clean }, { type: 'done' }])
   })
 
   describe.each(cases)('$title', (c) => {
@@ -86,10 +92,15 @@ describe('POST /api/interrogate', () => {
     ])
   })
 
-  it('does not pay for another turn when the suspect has already answered', async () => {
-    turn(['Fine, I took it.'], { name: 'register_clue', input: { clue_id: 'wine' } })
-    expect(await events()).toContainEqual({ type: 'clue', clueId: 'wine' })
-    expect(stream).toHaveBeenCalledTimes(1)
+  it('never shows what Claude writes before a tool call', async () => {
+    turn(['The detective asks about the wine. I should register the clue.'], { name: 'register_clue', input: { clue_id: 'wine' } })
+    turn(['Fine, I took it.'])
+    expect(await events()).toEqual([
+      { type: 'clue', clueId: 'wine' },
+      { type: 'text', text: 'Fine, I took it.' },
+      { type: 'done' },
+    ])
+    expect(JSON.stringify(stream.mock.calls[1][0].messages)).not.toContain('I should register')
   })
 
   it.each(['key', 'made-up', undefined])('does not register a clue the suspect cannot know: %s', async (clue_id) => {
@@ -105,18 +116,22 @@ describe('POST /api/interrogate', () => {
     const clicked = () => ({ ...valid, messages: [{ role: 'player', text: suggestion.question }] })
     const wine = caseData.clues.find((c) => c.id === 'wine')!.text
 
-    it('always reveals the clue, after the answer', async () => {
+    it('makes Claude write the clue down first, then speak with no tools', async () => {
+      turn([], { name: 'register_clue', input: { clue_id: 'wine' } })
       turn(['Fine, I took it.'])
       expect(await events(clicked())).toEqual([
-        { type: 'text', text: 'Fine, I took it.' },
         { type: 'clue', clueId: 'wine' },
+        { type: 'text', text: 'Fine, I took it.' },
         { type: 'done' },
       ])
       expect(JSON.stringify(stream.mock.calls[0][0].system[1])).toContain(wine)
+      expect(stream.mock.calls[0][0].tool_choice).toEqual({ type: 'tool', name: 'register_clue' })
+      expect(stream.mock.calls[1][0].tool_choice).toEqual({ type: 'none' })
     })
 
-    it('reveals it only once, even if Claude registers it too', async () => {
-      turn(['Fine, I took it.'], { name: 'register_clue', input: { clue_id: 'wine' } })
+    it('still reveals the clue if Claude writes down the wrong one', async () => {
+      turn([], { name: 'register_clue', input: { clue_id: 'made-up' } })
+      turn(['Fine, I took it.'])
       expect((await events(clicked())).filter((e) => e.type === 'clue')).toEqual([{ type: 'clue', clueId: 'wine' }])
     })
 
