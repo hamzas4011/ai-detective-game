@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="230" viewBox="0 0 940 230" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How a question flows: player, React app, Node.js API on Vercel, Claude</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#a8a29e"/>
+    </marker>
+  </defs>
+  <rect width="940" height="230" rx="16" fill="#0c0a09"/>
+
+  <g font-size="15" font-weight="600" fill="#fafaf9" text-anchor="middle">
+    <rect x="20" y="70" width="150" height="64" rx="10" fill="#1c1917" stroke="#44403c"/>
+    <text x="95" y="100">Player</text>
+    <text x="95" y="120" font-size="12" font-weight="400" fill="#a8a29e">in the browser</text>
+
+    <rect x="270" y="70" width="150" height="64" rx="10" fill="#1c1917" stroke="#44403c"/>
+    <text x="345" y="100">React app</text>
+    <text x="345" y="120" font-size="12" font-weight="400" fill="#a8a29e">game rules + notebook</text>
+
+    <rect x="520" y="70" width="150" height="64" rx="10" fill="#1c1917" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="595" y="100">Node.js API</text>
+    <text x="595" y="120" font-size="12" font-weight="400" fill="#a8a29e">Vercel Function</text>
+
+    <rect x="770" y="70" width="150" height="64" rx="10" fill="#1c1917" stroke="#d97757" stroke-width="1.5"/>
+    <text x="845" y="100">Claude Haiku</text>
+    <text x="845" y="120" font-size="12" font-weight="400" fill="#a8a29e">plays one suspect</text>
+  </g>
+
+  <g stroke-width="2" fill="none">
+    <path d="M172 90 H266" stroke="#f59e0b" marker-end="url(#a)"/>
+    <path d="M422 90 H516" stroke="#f59e0b" marker-end="url(#a)"/>
+    <path d="M672 90 H766" stroke="#f59e0b" marker-end="url(#a)"/>
+    <path d="M766 116 H672" stroke="#a8a29e" marker-end="url(#b)"/>
+    <path d="M516 116 H422" stroke="#a8a29e" marker-end="url(#b)"/>
+    <path d="M266 116 H172" stroke="#a8a29e" marker-end="url(#b)"/>
+  </g>
+
+  <g font-size="12" text-anchor="middle">
+    <text x="220" y="80" fill="#fcd34d">question</text>
+    <text x="470" y="80" fill="#fcd34d">/api/interrogate</text>
+    <text x="720" y="80" fill="#fcd34d">one suspect only</text>
+    <text x="220" y="135" fill="#d6d3d1">answer</text>
+    <text x="470" y="135" fill="#d6d3d1">streamed</text>
+    <text x="720" y="135" fill="#d6d3d1">reply + tool calls</text>
+  </g>
+
+  <text x="470" y="34" font-size="17" font-weight="700" fill="#fafaf9" text-anchor="middle">How a question is answered</text>
+  <g font-size="13" fill="#d6d3d1" text-anchor="middle">
+    <text x="595" y="172">The API checks every clue</text>
+    <text x="595" y="190">before it reaches the notebook</text>
+    <text x="845" y="172">Never told who</text>
+    <text x="845" y="190">the murderer is</text>
+    <text x="345" y="172">The accusation is checked</text>
+    <text x="345" y="190">against the case file</text>
+  </g>
+</svg>

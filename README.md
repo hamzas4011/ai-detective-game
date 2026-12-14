@@ -14,7 +14,7 @@ A murder mystery in the browser. Two minutes, no login.
 ![Claude API](https://img.shields.io/badge/Claude_API-d97757?logo=anthropic&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000?logo=vercel&logoColor=white)
 
-<img src="docs/demo.gif" alt="A game: questioning three suspects, finding clues, accusing Jonas and solving the case" width="800">
+<img src="docs/demo.gif" alt="A game: questioning three suspects, finding clues, accusing Jonas and solving the case">
 
 <sub>Recorded with scripted replies in place of the AI.</sub>
 
@@ -49,15 +49,7 @@ A full-stack TypeScript project: a React front end and a serverless API on Verce
 
 **The code owns the truth.** Claude plays one suspect at a time and is only told what that suspect knows. It never learns who the murderer is, so it can't be tricked into giving it away. The accusation is checked against the case file, not by the AI. When a suspect lets a clue slip, Claude calls a tool, and the server checks the clue before it reaches your notebook.
 
-```mermaid
-flowchart LR
-  P([Player]) -- question --> UI[React app]
-  UI -- POST /api/interrogate --> API[Vercel function]
-  API -- "one suspect's view" --> C[Claude Haiku]
-  C -. "tools: register_clue, get_alibi" .-> API
-  API -- "streamed reply + verified clues" --> UI
-  UI -- accusation --> R{{Case file}}
-```
+<img src="docs/how-it-works.svg" alt="The player asks in the React app, the Node.js API on Vercel sends one suspect's view to Claude Haiku, and streams the reply and checked clues back">
 
 ## 🚀 Run locally
 
