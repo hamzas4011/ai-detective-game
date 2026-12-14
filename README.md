@@ -20,6 +20,23 @@ A murder mystery in the browser. Two minutes, no login.
 
 </div>
 
+## 📖 About
+
+Hotel owner Arne Dahl is found dead in the library, and a snowstorm has closed the road. You have three suspects and three questions for each. Every suspect is played live by **Claude** through the **Claude API**: they answer in character, hide their secrets, and only let clues slip when you ask the right question. Find the lie, then name the murderer.
+
+A full-stack TypeScript project: a React front end and a serverless API on Vercel, which streams the AI's answers to the browser.
+
+## 🛠️ Tech stack
+
+| | |
+|---|---|
+| **Front end** | React 19, TypeScript, Vite, Tailwind CSS 4, React Router |
+| **Back end** | Vercel Functions (Node.js), streaming responses |
+| **AI** | Claude API (Claude Haiku) with the Anthropic TypeScript SDK: tool use, prompt caching |
+| **Data** | Upstash Redis for rate limits, `localStorage` for saved progress |
+| **Testing** | Vitest, Testing Library, axe-core, AI evals |
+| **CI/CD** | GitHub Actions, Vercel |
+
 ## ✨ Features
 
 - 🎭 **Live AI suspects** that answer in character, lie, and let clues slip
@@ -42,9 +59,18 @@ flowchart LR
   UI -- accusation --> R{{Case file}}
 ```
 
-- **Clues are verified:** the server rejects any clue the suspect couldn't know.
-- **Cost control:** a small model, prompt caching, a short history, and limits per game, per user and per day (Upstash Redis).
-- **Tested:** unit and UI tests with Vitest, axe accessibility checks on every screen, and evals that attack the real AI with trick questions.
+### 🤖 How Claude is used
+
+1. **One suspect per prompt.** For each question, the server builds a system prompt with only that suspect's personality, alibi, secret and lie. The other suspects' secrets and the murderer's name never reach the model.
+2. **Tool use.** Claude can call two tools: `register_clue`, when the suspect lets a clue slip, and `get_alibi`, to look up what another suspect told the police. The server runs them and rejects any clue the suspect couldn't know.
+3. **Streaming.** The reply streams to the browser as events (text and clues), so the answer appears as it's written.
+4. **Cost control.** A small, fast model (Claude Haiku), prompt caching of the system prompt, short replies, a short history with older messages summarised, and limits per game, per user and per day.
+5. **Safety tested.** Evals attack the real model with trick questions and prompt injection, to check that it stays in character and never gives the murderer away.
+
+### 🔁 CI/CD
+
+- **CI:** GitHub Actions runs lint, tests (including axe accessibility checks on every screen) and a production build on every push and pull request.
+- **CD:** Vercel deploys `main` to production automatically, and builds a preview for other branches.
 
 ## 🚀 Run locally
 
