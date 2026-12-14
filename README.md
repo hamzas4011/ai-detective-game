@@ -1,60 +1,59 @@
-# AI Detective Game
+<div align="center">
 
-A murder mystery in the browser. Question suspects played by Claude, find the lie, and accuse the murderer. A game takes about two minutes, with no login.
+# 🕵️ AI Detective Game
 
-![A game: choosing a case, questioning a suspect, finding a clue and solving the murder](docs/demo.gif)
+**Question suspects played by AI, find the lie, and accuse the murderer.**<br>
+A murder mystery in the browser. Two minutes, no login.
 
-*Recorded with scripted replies in place of the AI.*
+[![Play now](https://img.shields.io/badge/▶_Play_now-ai--detective--game-f59e0b?style=for-the-badge)](https://ai-detective-game-rho.vercel.app/)
 
-**Try it:** click the suggested questions, then make your accusation.
+[![CI](https://github.com/hamzas4011/ai-detective-game/actions/workflows/ci.yml/badge.svg)](https://github.com/hamzas4011/ai-detective-game/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_4-0f172a?logo=tailwindcss&logoColor=38bdf8)
+![Claude API](https://img.shields.io/badge/Claude_API-d97757?logo=anthropic&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000?logo=vercel&logoColor=white)
 
-## Features
+<img src="docs/demo.gif" alt="A game: questioning three suspects, finding clues, accusing Jonas and solving the case" width="800">
 
-- One hand-written case: a murder at a snowed-in mountain hotel
-- Suspects who answer live, lie, and let clues slip when pressed
-- A notebook of clues you can confront the suspects with
-- Three questions per suspect, saved progress, a star rating and a share button
-- Pre-written answers if the AI is unavailable, so the game can always be finished
-- Full keyboard use, screen reader support and reduced motion
+<sub>Recorded with scripted replies in place of the AI.</sub>
 
-## How it works
+</div>
 
-**The code owns the truth.** The accusation is checked against the case file, never by the AI. Claude plays one suspect at a time, and is only sent what that suspect knows. It cannot be tricked into revealing the murderer, because it is never told.
+## ✨ Features
 
-| Part | Where |
-|---|---|
-| Game rules (a reducer and pure functions) | `src/game/` |
-| Pages and components | `src/pages/`, `src/components/` |
-| Vercel functions | `api/` |
-| Prompt, tools and limits | `server/` |
-| The case, as a JSON file | `src/data/cases/` |
+- 🎭 **Live AI suspects** that answer in character, lie, and let clues slip
+- 📓 **A notebook of clues** you can confront the suspects with
+- ⭐ **3 questions per suspect**, a star rating and a share button
+- 🛟 **Pre-written answers** if the AI is down, so a game can always be finished
+- ♿ **Accessible**: full keyboard use, screen reader support and reduced motion
 
-When you ask a question, `/api/interrogate` sends back the clues and the answer as a stream of events. Claude can call two tools: `register_clue` and `get_alibi`. The code runs them, rejects any clue the suspect could not know, and never shows what Claude writes before a tool call.
+## 🧠 How it works
 
-**Cost control:** a small model (Claude Haiku), prompt caching, a short history with a summary, and limits per game, per user and per day.
+**The code owns the truth.** Claude plays one suspect at a time and is only told what that suspect knows. It never learns who the murderer is, so it can't be tricked into giving it away. The accusation is checked against the case file, not by the AI.
 
-**Tech:** React 19, TypeScript, Vite, Tailwind CSS 4, React Router, Vitest, Vercel and the Claude API.
+```mermaid
+flowchart LR
+  P([Player]) -- question --> UI[React app]
+  UI -- POST /api/interrogate --> API[Vercel function]
+  API -- "one suspect's view" --> C[Claude Haiku]
+  C -. "tools: register_clue, get_alibi" .-> API
+  API -- "streamed reply + verified clues" --> UI
+  UI -- accusation --> R{{Case file}}
+```
 
-## Run it
+- **Clues are verified:** the server rejects any clue the suspect couldn't know.
+- **Cost control:** a small model, prompt caching, a short history, and limits per game, per user and per day (Upstash Redis).
+- **Tested:** unit and UI tests with Vitest, axe accessibility checks on every screen, and evals that attack the real AI with trick questions.
+
+## 🚀 Run locally
 
 ```sh
 npm install
-cp .env.example .env   # add your Anthropic API key
+cp .env.example .env   # add your ANTHROPIC_API_KEY
 npm run dev
 ```
 
-| Command | What it does |
-|---|---|
-| `npm test` | Unit and UI tests, and axe accessibility checks on every screen |
-| `npm run lint` | ESLint |
-| `npm run build` | Type check and production build |
-| `npm run evals` | Attacks the real AI with trick questions. Needs an API key and costs a little |
+`npm test` · `npm run lint` · `npm run build` · `npm run evals`
 
 To add a case, put a JSON file in `src/data/cases/`. It is validated when the game loads.
-
-## Deploy
-
-1. Import the repository in [Vercel](https://vercel.com/new).
-2. Add `ANTHROPIC_API_KEY` as an environment variable.
-3. Add Upstash Redis from the Vercel Marketplace. Without it the usage limits are not shared between servers.
-4. Set a spending limit in the [Claude Console](https://platform.claude.com).
