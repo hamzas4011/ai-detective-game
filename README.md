@@ -47,7 +47,7 @@ A full-stack TypeScript project: a React front end and a serverless API on Verce
 
 ## 🧠 How it works
 
-**The code owns the truth.** Claude plays one suspect at a time and is only told what that suspect knows. It never learns who the murderer is, so it can't be tricked into giving it away. The accusation is checked against the case file, not by the AI.
+**The code owns the truth.** Claude plays one suspect at a time and is only told what that suspect knows. It never learns who the murderer is, so it can't be tricked into giving it away. The accusation is checked against the case file, not by the AI. When a suspect lets a clue slip, Claude calls a tool, and the server checks the clue before it reaches your notebook.
 
 ```mermaid
 flowchart LR
@@ -58,19 +58,6 @@ flowchart LR
   API -- "streamed reply + verified clues" --> UI
   UI -- accusation --> R{{Case file}}
 ```
-
-### 🤖 How Claude is used
-
-1. **One suspect per prompt.** For each question, the server builds a system prompt with only that suspect's personality, alibi, secret and lie. The other suspects' secrets and the murderer's name never reach the model.
-2. **Tool use.** Claude can call two tools: `register_clue`, when the suspect lets a clue slip, and `get_alibi`, to look up what another suspect told the police. The server runs them and rejects any clue the suspect couldn't know.
-3. **Streaming.** The reply streams to the browser as events (text and clues), so the answer appears as it's written.
-4. **Cost control.** A small, fast model (Claude Haiku), prompt caching of the system prompt, short replies, a short history with older messages summarised, and limits per game, per user and per day.
-5. **Safety tested.** Evals attack the real model with trick questions and prompt injection, to check that it stays in character and never gives the murderer away.
-
-### 🔁 CI/CD
-
-- **CI:** GitHub Actions runs lint, tests (including axe accessibility checks on every screen) and a production build on every push and pull request.
-- **CD:** Vercel deploys `main` to production automatically, and builds a preview for other branches.
 
 ## 🚀 Run locally
 
