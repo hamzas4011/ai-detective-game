@@ -22,7 +22,7 @@ A murder mystery in the browser. Two minutes, no login.
 
 ## 📖 About
 
-Hotel owner Arne Dahl is found dead in the library, and a snowstorm has closed the road. You have three suspects and three questions for each. Every suspect is played live by **Claude** through the **Claude API**: they answer in character, hide their secrets, and only let clues slip when you ask the right question. Find the lie, then name the murderer.
+Hotel owner Arne Dahl is found dead in the library, and a snowstorm has closed the road. You have three suspects and three questions for each. Every suspect is played live by **Claude** through the **Claude API**: they answer in character, hide their secrets, and only let clues slip when you ask the right question. Find the murderer.
 
 A full-stack TypeScript project: a React front end and a serverless API on Vercel, which streams the AI's answers to the browser.
 
